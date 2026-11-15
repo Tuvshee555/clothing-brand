@@ -202,7 +202,12 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
     else if (refs.typed.length === 1 && !searching) product = refs.typed[0]
     else if (u.deictic && !searching) ambiguous = refs.typed.filter(variantFits)
     // "Хар худи L бну?": a colour/size question over a small group (2–3 products) is checked for each.
-    else if (!searching && (u.colors.length > 0 || u.sizes.length > 0) && refs.typed.length <= 3) ambiguous = refs.typed.filter(variantFits)
+    else if (!searching && (u.colors.length > 0 || u.sizes.length > 0) && refs.typed.length <= 3) {
+      const narrowed = refs.typed.filter(variantFits)
+      // "har futbolk M": only one T-shirt comes in black — that is the product.
+      if (narrowed.length === 1) product = narrowed[0]
+      else ambiguous = narrowed
+    }
   }
   // "Хар L байгаа юу?" right after a list: about the products just shown, not the whole catalogue.
   const recentList = state.candidates && now - state.candidates.at < 30 * 60_000 ? candidates : []

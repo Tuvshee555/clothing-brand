@@ -34,6 +34,8 @@ const GENERIC_ALIASES: Alias[] = [
   [/\b(?:baraa|baraag|baraanii)\b/gi, 'бараа'],
   [/\b(?:heregtei|hergtei|heregtai|hergtai)\b/gi, 'хэрэгтэй'],
   [/\b(?:deer)\b/gi, 'дээр'],
+  [/\b(?:aimag|aimgiin|aimag-ruu)\b/gi, 'аймаг'],
+  [/\b(?:yvuuldag|yavuuldag|yvuuldg|ilgeedeg)\b/gi, 'явуулах'],
   [/\b(?:yvuulah|yavuulah|yvuulj|yavuulj|yvuulna|yavuulna|yvuul|yavuul|ilgeeh|ilgeej|ilgeene|ilgeedeg)\b/gi, 'явуулах'],
   [/\b(?:ruu|luu|ruugaa)\b/gi, 'руу'],
   [/\b(?:negiig)\b/gi, 'нэгийг'],

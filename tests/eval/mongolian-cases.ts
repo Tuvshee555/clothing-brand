@@ -145,4 +145,9 @@ export const CASES: EvalCase[] = [
   one('or-cart', 'ordering', 'Оверсайз hoodie хар L сагсанд нэм', { contains: ['Сагсанд нэмлээ'], event: 'added_to_cart' }),
   one('or-status-needs-phone', 'ordering', 'MN-09001 захиалга хаана явна', { contains: ['утасны дугаараа'] }),
   one('or-pickup-not-buy', 'ordering', 'Очиж авч болох уу?', { notIntent: 'purchase' }),
+
+  // Moved from the held-out set after being fixed (2026-11-15).
+  one('ho-moved-exchange', 'cyrillic', 'Хэмжээ таараагүй бол яах вэ?', { contains: ['Хэмжээ солих'] }),
+  one('ho-moved-tee', 'latin', 'har futbolk M bnu', { contains: ['Хар / M'] }),
+  one('ho-moved-aimag', 'latin', 'aimag ruu yvuuldag uu', { contains: ['Орон нутаг'] }),
 ]
