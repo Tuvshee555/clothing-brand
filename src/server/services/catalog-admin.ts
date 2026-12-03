@@ -4,6 +4,7 @@
 import { and, eq, inArray, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { skuPart } from '@/lib/slug'
+import { UPLOAD_HOSTS } from '@/lib/image-loader'
 import {
   categoryInput,
   collectionInput,
@@ -193,7 +194,7 @@ export async function updateVariant(ctx: Ctx, raw: unknown) {
 const imageInput = z.object({
   productId: idSchema,
   colorId: idSchema.nullable(),
-  url: z.url().refine((u) => u.startsWith('https://res.cloudinary.com/') || u.startsWith('/images/'), { error: 'Зургийн хаяг буруу.' }),
+  url: z.url().refine((u) => UPLOAD_HOSTS.some((host) => u.startsWith(host)) || u.startsWith('/images/'), { error: 'Зургийн хаяг буруу.' }),
   alt: z.string().trim().min(2).max(200),
   width: z.number().int().positive().max(10_000),
   height: z.number().int().positive().max(10_000),
