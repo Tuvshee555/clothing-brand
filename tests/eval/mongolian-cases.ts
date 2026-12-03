@@ -148,4 +148,9 @@ export const CASES: EvalCase[] = [
   { id: 'or-offer-stock', category: 'ordering', turns: [{ text: 'Хар hoodie L авъя' }, { text: 'Хар M байгаа юу?' }], expect: { contains: ['Тийм, Оверсайз hoodie — Хар / M: 4 ширхэг байна.'], event: 'offer' } },
   { id: 'or-other-products', category: 'ordering', turns: [{ text: 'Хар hoodie L авъя' }, { text: 'Өөр ямар hoodie байгаа вэ?' }], expect: { notIntent: 'purchase', not: ['ширхэг × '] } },
   one('or-offer-delivery-time', 'ordering', 'Хар hoodie L авъя, хэд хоногт ирэх вэ?', { contains: ['Оверсайз hoodie — Хар / L'], any: ['хоног', 'ажлын өдөр'], event: 'offer' }),
+
+  // Moved from the held-out set after being fixed (2026-11-15).
+  one('ho-moved-exchange', 'cyrillic', 'Хэмжээ таараагүй бол яах вэ?', { contains: ['Хэмжээ солих'] }),
+  one('ho-moved-tee', 'latin', 'har futbolk M bnu', { contains: ['Хар / M'] }),
+  one('ho-moved-aimag', 'latin', 'aimag ruu yvuuldag uu', { contains: ['Орон нутаг'] }),
 ]

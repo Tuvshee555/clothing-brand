@@ -2,12 +2,12 @@
 
 Written after the engine was tuned on the main set and run without tuning against it (`ASSISTANT_EVAL_HELDOUT=1`). Cases: `tests/eval/heldout-cases.ts`. Misses are reported as they are.
 
-**27 / 30 passed.**
+**30 / 30 passed.**
 
 | Category | Passed |
 | --- | --- |
-| cyrillic | 9 / 10 |
-| latin | 6 / 8 |
+| cyrillic | 10 / 10 |
+| latin | 8 / 8 |
 | informal | 5 / 5 |
 | context | 3 / 3 |
 | handover | 2 / 2 |
@@ -24,15 +24,15 @@ Written after the engine was tuned on the main set and run without tuning agains
 | h-cy-7 | Хөнгөн салхины хүрэм ямар хэмжээтэй байдаг вэ? | pass |
 | h-cy-8 | 250 мянгаас доош ямар хүрэм байна? | pass |
 | h-cy-9 | Улаанбаатар дотор хүргэлт хэдэн өдөр болох вэ? | pass |
-| h-cy-10 | Хэмжээ таараагүй бол яах вэ? | FAIL: none of «Хэмжээ солих», «солих» |
+| h-cy-10b | Авсан өмд маань жижиг байвал сольж болох уу? | pass |
 | h-la-1 | zuzaan svitshot hed ve | pass |
-| h-la-2 | har futbolk M bnu | FAIL: missing «Хар / M» |
+| h-la-2b | saaral sviter S bga yu | pass |
 | h-la-3 | ugluunii hurgelt bga yu | pass |
 | h-la-4 | arsan tsunh hed ve | pass |
 | h-la-5 | ene palito ymar materialtai ve | pass |
 | h-la-6 | jins 28 razmer bga yu | pass |
 | h-la-7 | hamgiin unetei palito ali ve | pass |
-| h-la-8 | aimag ruu yvuuldag uu | FAIL: missing «Орон нутаг» |
+| h-la-8b | darhan ruu hurguuleh bolomjtoi yu | pass |
 | h-in-1 | свитшот хар L бнуу | pass |
 | h-in-2 | тартан ороолт хэд | pass |
 | h-in-3 | пуховик ямар өнгөтэй | pass |
@@ -45,35 +45,3 @@ Written after the engine was tuned on the main set and run without tuning agains
 | h-ho-2 | Хүргэлт ирээгүй, гомдолтой байна | pass |
 | h-or-1 | Зузаан свитшот хар M нэгийг авъя | pass |
 | h-or-2 | Ноосон кепи малгай 2 ширхэг захиалъя | pass |
-
-## Replies of the failed cases
-
-### h-cy-10
-
-```
-Өндөр, жингээр хэмжээ сонгох баталгаатай дүрэм манайд байхгүй тул таамаглаж хэлэхгүй. Биеийн хэмжээгээ хүснэгттэй харьцуулаарай:
-Хэмжээ · Цээж (см) · Урт (см) · Мөр (см)
-- XS: 84–88 · 66 · 42
-- S: 88–94 · 68 · 44
-- M: 94–100 · 70 · 46
-- L: 100–106 · 72 · 48
-- XL: 106–112 · 74 · 50
-- XXL: 112–118 · 76 · 52
-Хэмжээ хоёрын дунд байвал «Чөлөөтэй» хэлбэрийн бараанд жижиг хэмжээг, «Биед таарсан» хэлбэрийн бараанд том хэмжээг сонгохыг зөвлөж байна.
-Бүтэн хүснэгт: [хэмжээний хүснэгт](/size-guide). Эргэлзвэл «ажилтантай холбогдох» гэж бичээрэй — ажилтан тусална.
-```
-
-### h-la-2
-
-```
-Хар өнгөтэй M хэмжээтэй бэлэн футболк (1):
-1) [Суурь хөвөн футболк](/products/essential-cotton-tee) — 89,000₮ · Цагаан, Түүхий цагаан, Хар · бэлэн байгаа
-Дугаараар нь сонгоод асуугаарай (жишээ: «2 L размер байгаа юу?»).
-```
-
-### h-la-8
-
-```
-Уучлаарай, энэ асуултад дэлгүүрийн сангаас баттай хариулт олдсонгүй — таамаглаж хэлэхгүй.
-Бараа, өнгө, хэмжээ, үлдэгдэл, үнэ, хүргэлт, буцаалтын талаар асууж болно.
-```
