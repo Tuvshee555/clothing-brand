@@ -301,6 +301,18 @@ describe('comment triggers', () => {
     expect(sent[0].body.recipient).toEqual({ comment_id: '10_101' })
     expect(sent[0].body.message.text).toContain('мессежээр асуугаарай')
   })
+
+  it('an English comment gets the English private reply, a Latin-letter Mongolian one the Mongolian reply', async () => {
+    vi.stubEnv('META_COMMENT_REPLIES_ENABLED', 'true')
+    await deliver(comment('5000000004', 'price?', '10_103'))
+    expect(sent).toHaveLength(1)
+    expect(sent[0].body.recipient).toEqual({ comment_id: '10_103' })
+    expect(sent[0].body.message.text).toContain('message us here')
+    expect(sent[0].body.message.text).not.toMatch(/[А-Яа-я]/)
+    await deliver(comment('5000000005', 'une hed ve', '10_104'))
+    expect(sent).toHaveLength(2)
+    expect(sent[1].body.message.text).toContain('мессежээр асуугаарай')
+  })
 })
 
 describe('behind the Ursgal hub', () => {

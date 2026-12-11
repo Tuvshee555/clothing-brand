@@ -248,3 +248,47 @@ export function garmentMentions(normalized: string): { word: string; categories:
   }
   return out
 }
+
+// ---------------------------------------------------------------------------
+// English glosses for colour names (English replies keep the catalogue's name and add the English word)
+// ---------------------------------------------------------------------------
+
+const COLOR_EN_PHRASES: Record<string, string> = {
+  'хар хөх': 'navy',
+  'цайвар цэнхэр': 'light blue',
+  'цайвар саарал': 'light grey',
+  'түүхий цагаан': 'ecru',
+  'чидун ногоон': 'olive green',
+  'дунд цэнхэр': 'mid blue',
+  'гичий шар': 'mustard',
+  'шаргал хүрэн': 'tan',
+  'элсэн шаргал': 'sand',
+  'улаан тартан': 'red tartan',
+  'хар ногоон судал': 'black and green stripe',
+  'цагаан, хар хөх судал': 'white with navy stripes',
+}
+const COLOR_EN_WORDS: Record<string, string> = {
+  хар: 'black', цагаан: 'white', саарал: 'grey', шаргал: 'beige', хүрэн: 'brown', бор: 'brown', цэнхэр: 'blue', хөх: 'blue', ногоон: 'green',
+  улаан: 'red', шар: 'yellow', ягаан: 'pink', цөцгий: 'cream', латте: 'latte', цайвар: 'light', бараан: 'dark', чидун: 'olive', судал: 'stripe',
+  тартан: 'tartan', хээтэй: 'patterned',
+}
+
+/** The English word for a colour phrase the customer typed ("улаан" → "red"); the phrase itself when unknown. */
+export function colorPhraseEn(phrase: string): string {
+  const key = phrase.toLowerCase().replace(/\s+/g, ' ').trim()
+  const whole = COLOR_EN_PHRASES[key]
+  if (whole) return whole
+  const words = key.split(/[\s,]+/).filter(Boolean)
+  const translated = words.map((w) => COLOR_EN_WORDS[w])
+  return translated.length > 0 && translated.every(Boolean) ? translated.join(' ') : phrase
+}
+
+/** "Хар хөх" → "Хар хөх (navy)" in English replies; the catalogue name is never replaced. */
+export function colorLabelEn(name: string): string {
+  const key = name.toLowerCase().replace(/\s+/g, ' ').trim()
+  const phrase = COLOR_EN_PHRASES[key]
+  if (phrase) return `${name} (${phrase})`
+  const words = key.split(/[\s,]+/).filter(Boolean)
+  const translated = words.map((w) => COLOR_EN_WORDS[w])
+  return translated.length > 0 && translated.every(Boolean) ? `${name} (${translated.join(' ')})` : name
+}

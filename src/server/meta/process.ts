@@ -13,6 +13,7 @@
 // - an uncertain delivery (timeout) is never resent automatically.
 import 'server-only'
 import type { Database } from '@/server/db/client'
+import { detectLang, type Lang } from '@/lib/chat/lang'
 import type { MetaConfig } from './config'
 import { commentMatches, eventKey, type MetaPlatform } from './events'
 import { BOT_METADATA, chunkText, instagramCommentStatus, quickReplies, sendMessage, type Chip, type Delivery } from './graph'
@@ -41,8 +42,13 @@ export interface MetaAdapter {
   unsent(db: Database, input: { platform: MetaPlatform; accountId: string; senderId: string; messageId: string; at: Date }): Promise<void>
   /** The one private reply sent to a matching comment. */
   commentReply: string
+  /** The same reply for a comment written in English. */
+  commentReplyEn?: string
   /** Sent when someone sends only a photo or a sticker. */
   attachmentReply: string
+  attachmentReplyEn?: string
+  /** The language this customer has been writing in (their conversation so far), when known. */
+  languageOf?(db: Database, input: { platform: MetaPlatform; accountId: string; senderId: string }): Promise<Lang | null>
 }
 
 function log(code: string, details: Record<string, string | number | null> = {}) {
@@ -92,7 +98,7 @@ export async function processReceipt(db: Database, config: MetaConfig, adapter: 
       if (now.getTime() - event.at > REPLY_WINDOW_MS) return finishReceipt(db, key, 'expired', 'outside_24h_window')
       const reply =
         event.kind === 'message' && event.attachmentOnly
-          ? { text: adapter.attachmentReply }
+          ? { text: (await adapter.languageOf?.(db, { platform: event.platform, accountId: event.accountId, senderId: event.senderId }).catch(() => null)) === 'en' ? (adapter.attachmentReplyEn ?? adapter.attachmentReply) : adapter.attachmentReply }
           : await adapter.answer(db, { platform: event.platform, accountId: event.accountId, senderId: event.senderId, text: event.text, messageId: event.mid, at: new Date(event.at) })
       if (!reply || !reply.text.trim()) return finishReceipt(db, key, 'done', 'no_reply')
       const result = await deliver(db, config, event, event.platform, { id: event.senderId }, reply)
@@ -123,7 +129,7 @@ export async function processReceipt(db: Database, config: MetaConfig, adapter: 
         log('meta.comment_checked', { status: comment.status, error: comment.status === 'unknown' ? comment.error : null })
         if (comment.status === 'gone') return finishReceipt(db, key, 'skipped', 'comment_deleted')
       }
-      const result = await deliver(db, config, event, event.platform, { comment_id: event.commentId }, { text: adapter.commentReply })
+      const result = await deliver(db, config, event, event.platform, { comment_id: event.commentId }, { text: detectLang(event.text) === 'en' ? (adapter.commentReplyEn ?? adapter.commentReply) : adapter.commentReply })
       if (result.status === 'retry') return failReceipt(db, key, result.outcome)
       log('meta.comment_reply', { platform: event.platform, outcome: result.outcome })
       return finishReceipt(db, key, 'done', result.outcome)

@@ -14,6 +14,7 @@ import type { ChatCard, ChatView, PublicChatMessage } from '@/lib/assistant/type
 import { shouldAutoResume, type HandoffReason, type HandoverContext } from '@/lib/chat/handover'
 import { parseName } from '@/lib/chat/intents'
 import { resolveAiModel, withinBudget } from '@/lib/chat/models'
+import { detectLang } from '@/lib/chat/lang'
 import { scriptOf } from '@/lib/chat/text'
 import { sizeLabel } from '@/lib/catalog'
 import { shippingFeeFor } from '@/lib/money'
@@ -374,13 +375,14 @@ export async function handleCustomerMessage(ctx: ServiceContext, raw: unknown, s
       })
     } catch (err) {
       await logChatProblem(db, { conversationId: id, code: 'ENGINE_FAILURE', source: 'runTurn', details: { name: err instanceof Error ? err.name : 'unknown', message: err instanceof Error ? err.message.slice(0, 160) : '' } })
+      const errorLang = detectLang(input.text, ((conversation.state ?? {}) as ChatState).lang)
       turn = {
-        text: 'Уучлаарай, түр алдаа гарлаа. Дахин асууна уу, эсвэл «ажилтантай холбогдох» гэж бичээрэй.',
+        text: errorLang === 'en' ? 'Sorry, something went wrong for a moment. Please ask again, or write "talk to a person".' : 'Уучлаарай, түр алдаа гарлаа. Дахин асууна уу, эсвэл «ажилтантай холбогдох» гэж бичээрэй.',
         intent: 'error',
         mode: 'rules',
         productIds: [],
         actions: [],
-        suggestions: ['Ажилтантай холбогдох'],
+        suggestions: [errorLang === 'en' ? 'Talk to a person' : 'Ажилтантай холбогдох'],
         state: (conversation.state ?? {}) as ChatState,
         events: ['engine_error'],
         handoff: null,

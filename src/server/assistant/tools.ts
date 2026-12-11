@@ -15,6 +15,7 @@ import {
   type ColorFamily,
 } from '@/lib/catalog-filter'
 import { parseAssistantSettings, type AssistantSettings } from '@/lib/assistant/settings'
+import type { Lang } from '@/lib/chat/lang'
 import type { Policies, PolicyKey, SizeGuide, StoreInfo } from '@/lib/settings'
 import type { Database } from '@/server/db/client'
 import * as t from '@/server/db/schema'
@@ -35,6 +36,8 @@ export interface ToolContext {
   /** The owner's own questions and answers, quoted verbatim. */
   faqs: { id: string; question: string; answer: string }[]
   settings: AssistantSettings
+  /** The language of this turn's answers ('mn' when unset). Set per turn by runTurn from what the customer writes. */
+  lang?: Lang
 }
 
 async function readSettingValue(db: Database, key: string): Promise<unknown> {

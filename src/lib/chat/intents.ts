@@ -14,7 +14,7 @@ export const PAYMENT_QUESTION = /(?:яаж|хаана|хэрхэн|how|where|can
 
 /** Explicit requests for a person (Cyrillic, Latin via the probe, English). */
 export const HUMAN_REQUEST =
-  /(?:хүнтэй|хүн\s+(?:холбогд|ярь|ярих|хэрэгтэй|байгаа\s*юу|байна\s*уу|алга)|ажилтан(?:тай)?\s*(?:холбо|ярь|ярих|хэрэгтэй|байгаа|байна)|ажилтантай|ажилтанд\s+(?:холбо|шилжүүл)|оператор|ярих\s+хүн|хүн\s+(?:байгаа|байна)\s+(?:юу|уу)|жинхэнэ\s+хүн|(?:чатбот|робот|бот)\s+биш|холбож\s+өг|менежер|хүн\s+хариул|human|operator|real\s+person|someone\s+to\s+talk|talk\s+to\s+(?:a\s+)?(?:person|human|someone)|staff\s+member|not\s+a\s+bot|live\s+agent)/iu
+  /(?:хүнтэй|хүн\s+(?:холбогд|ярь|ярих|хэрэгтэй|байгаа\s*юу|байна\s*уу|алга)|ажилтан(?:тай)?\s*(?:холбо|ярь|ярих|хэрэгтэй|байгаа|байна)|ажилтантай|ажилтанд\s+(?:холбо|шилжүүл)|оператор|ярих\s+хүн|хүн\s+(?:байгаа|байна)\s+(?:юу|уу)|жинхэнэ\s+хүн|(?:чатбот|робот|бот)\s+биш|холбож\s+өг|менежер|хүн\s+хариул|human|operator|real\s+person|someone\s+to\s+talk|(?:talk|speak|chat|connect(?:\s+me)?|transfer(?:\s+me)?)\s+(?:to|with)\s+(?:an?\s+|the\s+|your\s+|some\s+)?(?:person|human|someone|somebody|agent|staff|representative|manager|operator|employee|owner|advisor|assistant\s+from\s+staff)|(?:^|[^\p{L}])(?:staff|agent|representative)(?=$|[^\p{L}])|customer\s+(?:service|support)|staff\s+member|not\s+a\s+bot|live\s+agent)/iu
 
 /** Something went wrong with a delivered order: a person handles it. */
 export const COMPLAINT =

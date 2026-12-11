@@ -108,5 +108,13 @@ export const mananMetaAdapter: MetaAdapter = {
 
   commentReply:
     'Сайн байна уу! Сэтгэгдэл бичсэнд баярлалаа. Үнэ, хэмжээ, үлдэгдлийн талаар энд мессежээр асуугаарай — шууд хариулъя. (MANAN бол Ursgal Digital-ын портфолио демо дэлгүүр.)',
+  commentReplyEn:
+    'Hello! Thank you for your comment. For price, size and stock questions, message us here and we will answer right away. (MANAN is a portfolio demo shop made by Ursgal Digital.)',
+  attachmentReplyEn: 'I received your picture. I can only read text, so please write which product and size you are interested in. To talk to a person, write "talk to a person".',
+  async languageOf(db, input) {
+    const c = await conversationFor(db, input.platform, metaVisitorKey(input.platform, input.accountId, input.senderId))
+    const lang = (c?.state as { lang?: string } | null | undefined)?.lang
+    return lang === 'en' || lang === 'mn' ? lang : null
+  },
   attachmentReply: 'Зургийг тань хүлээн авлаа. Би бичвэрт хариулдаг тул ямар бараа, ямар хэмжээ сонирхож байгаагаа бичээрэй. Ажилтантай ярих бол «ажилтан» гэж бичнэ үү.',
 }

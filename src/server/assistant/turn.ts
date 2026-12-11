@@ -18,6 +18,7 @@ import { sizeLabel, TAG_LABELS } from '@/lib/catalog'
 import { sortCatalog, type CatalogProduct } from '@/lib/catalog-filter'
 import type { HandoffReason } from '@/lib/chat/handover'
 import { matchFaq } from '@/lib/chat/knowledge'
+import { detectLang, type Lang } from '@/lib/chat/lang'
 import { FASHION_ALIASES, HUE_LABELS, huesOfColor } from '@/lib/assistant/fashion'
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, type OrderStatus, type PaymentStatus } from '@/lib/orders'
 import {
@@ -57,6 +58,8 @@ export interface ChatState {
   /** Set while staff have been asked for (the hand-over reason). */
   handoffReason?: HandoffReason | null
   lastIntent?: string
+  /** The language the customer writes in; kept until they clearly switch. */
+  lang?: Lang
 }
 
 export interface OrderStatusView {
@@ -104,6 +107,8 @@ export interface TurnOutput {
   aiError?: string | null
 }
 
+const HUE_LABELS_EN: Record<string, string> = { black: 'black', white: 'white', grey: 'grey', beige: 'beige', brown: 'brown', blue: 'blue', green: 'green', red: 'red', yellow: 'yellow', pink: 'pink', purple: 'purple', pattern: 'patterned' }
+const TAG_LABELS_EN: Record<string, string> = { winter: 'winter', summer: 'summer', autumn: 'autumn', office: 'office', layering: 'layering', oversized: 'oversized', cashmere: 'cashmere', wool: 'wool', leather: 'leather', linen: 'linen' }
 const PRODUCT_TOPICS: Topic[] = ['price', 'stock', 'colors', 'other_color', 'sizes', 'other_size', 'material', 'care', 'fit', 'size_advice', 'description', 'images', 'compare']
 
 const HANDOFF_TEXT: Record<'customer_request' | 'complaint' | 'payment_claim', string> = {
@@ -111,19 +116,37 @@ const HANDOFF_TEXT: Record<'customer_request' | 'complaint' | 'payment_claim', s
   complaint: 'Уучлаарай, ийм зүйл тохиолдсонд харамсаж байна. Асуудлыг ажилтанд шилжүүллээ — захиалгын дугаар (MN-…) болон юу болсныг товч бичээрэй, ажилтан энэ чатаар хариулна.',
   payment_claim: 'Баярлалаа. Төлбөрийг чатаар баталгаажуулах боломжгүй тул ажилтан шалгана — захиалгын дугаараа (MN-…) бичнэ үү. Энэ демо дэлгүүрт бодит мөнгө шилждэггүй, төлбөрийн төлвийг захиалгын хуудаснаас харна.',
 }
+const HANDOFF_TEXT_EN: typeof HANDOFF_TEXT = {
+  customer_request: 'Understood — I have passed this conversation to a staff member. They will reply in this chat. Leave your name and phone number if you like, so they can reach you easily.',
+  complaint: 'I am sorry about that. I have passed the problem to a staff member — please write the order number (MN-…) and briefly what happened, and they will reply in this chat.',
+  payment_claim: 'Thank you. I cannot confirm a payment in the chat, so a staff member will check it — please write your order number (MN-…). No real money moves in this demo store; the payment status is shown on the order page.',
+}
+const DEMO_HANDOFF_NOTE_EN = 'Demo: after "Demo mode sign-in" in the admin, open "AI chatbot → Hand over to staff" to take over this chat and reply yourself.'
+const ORDER_STATUS_EN: Record<OrderStatus, string> = { pending: 'Pending', confirmed: 'Confirmed', processing: 'Being prepared', shipped: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled' }
+const PAYMENT_STATUS_EN: Record<PaymentStatus, string> = { unpaid: 'Unpaid', simulated: 'Simulated payment', paid: 'Paid', refunded: 'Refunded' }
+const ENGLISH_GREETING = 'Hello! Ask me about products, colours, sizes, stock, delivery and returns — I check the shop database and answer.'
 const DEMO_HANDOFF_NOTE = 'Демо: админ самбарт «Демо горимоор нэвтрэх» дараад «AI чатбот → Ажилтанд шилжүүлэх» хэсгээс энэ яриаг өөрөө хүлээн авч хариулж үзэх боломжтой.'
 
-function orderLine(o: OrderStatusView): string {
-  const expiry = o.paymentStatus === 'unpaid' && o.status === 'pending' && o.expiresAt ? ` · төлөх хугацаа ${new Date(o.expiresAt).toLocaleTimeString('mn-MN', { timeZone: 'Asia/Ulaanbaatar', hour: '2-digit', minute: '2-digit' })} хүртэл` : ''
-  return `- [${o.number}](/orders/${o.number}) — ${ORDER_STATUS_LABELS[o.status]}, ${PAYMENT_STATUS_LABELS[o.paymentStatus].toLowerCase()} · ${money(o.total)}${expiry}`
+function orderLine(o: OrderStatusView, lang: Lang = 'mn'): string {
+  const en = lang === 'en'
+  const time = o.expiresAt ? new Date(o.expiresAt).toLocaleTimeString(en ? 'en-GB' : 'mn-MN', { timeZone: 'Asia/Ulaanbaatar', hour: '2-digit', minute: '2-digit' }) : ''
+  const expiry = o.paymentStatus === 'unpaid' && o.status === 'pending' && o.expiresAt ? (en ? ` · pay by ${time} (Ulaanbaatar time)` : ` · төлөх хугацаа ${time} хүртэл`) : ''
+  const status = en ? ORDER_STATUS_EN[o.status] : ORDER_STATUS_LABELS[o.status]
+  const payment = (en ? PAYMENT_STATUS_EN[o.paymentStatus] : PAYMENT_STATUS_LABELS[o.paymentStatus]).toLowerCase()
+  return `- [${o.number}](/orders/${o.number}) — ${status}, ${payment} · ${money(o.total)}${expiry}`
 }
 
 export async function runTurn(input: TurnInput): Promise<TurnOutput> {
-  const { tc, now } = input
+  const { now } = input
+  // The customer's language for this whole turn (sticky across the conversation).
+  const lang = detectLang(input.text, input.state.lang)
+  const en = lang === 'en'
+  const tx = <T,>(mn: T, enText: T): T => (en ? enText : mn)
+  const tc: ToolContext = { ...input.tc, lang }
   const u = understand(input.text)
   const catalog = tc.catalog
   const byId = (id: string | null | undefined) => (id ? (catalog.find((p) => p.id === id) ?? null) : null)
-  const state: ChatState = { ...input.state }
+  const state: ChatState = { ...input.state, lang }
 
   // The product in focus: a newly opened product page wins over the conversation's focus.
   const pageProduct = input.pageSlug ? (catalog.find((p) => p.slug === input.pageSlug) ?? null) : null
@@ -147,7 +170,7 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
     if (a.handoff) next.handoffReason = a.handoff
     let text = a.text
     // A purchase in progress is not forgotten when the customer asks something else.
-    if (draft && a.draft === undefined && draft.step === 'confirm') text += '\n\n(Захиалгаа баталгаажуулах бол «тийм», болих бол «үгүй» гэж бичнэ үү.)'
+    if (draft && a.draft === undefined && draft.step === 'confirm') text += tx('\n\n(Захиалгаа баталгаажуулах бол «тийм», болих бол «үгүй» гэж бичнэ үү.)', '\n\n(To confirm your order write "yes"; to cancel it write "no".)')
     return {
       text,
       intent: a.intent,
@@ -168,11 +191,14 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
 
   // ── 0. Hand-over triggers ──
   if (u.handoff) {
-    const again = state.handoffReason ? 'Ажилтанд аль хэдийн мэдэгдсэн байгаа, удахгүй энэ чатаар хариулна. ' : ''
+    const again = state.handoffReason ? tx('Ажилтанд аль хэдийн мэдэгдсэн байгаа, удахгүй энэ чатаар хариулна. ', 'A staff member has already been notified and will reply in this chat soon. ') : ''
     // The demo note points visitors of the website chat to the demo admin. A Messenger or Instagram
     // customer is answered by staff in the Page inbox, which that admin cannot see.
-    const demoNote = input.channel === 'messenger' || input.channel === 'instagram' ? '\n' : `\n\n${DEMO_HANDOFF_NOTE}`
-    const text = again ? `${again}Нэмэлт мэдээлэл байвал энд бичээрэй.` : `${HANDOFF_TEXT[u.handoff as keyof typeof HANDOFF_TEXT] ?? HANDOFF_TEXT.customer_request}${demoNote}\nТэр хооронд бараа, үлдэгдлийн талаар надаас асууж болно.`
+    const demoNote = input.channel === 'messenger' || input.channel === 'instagram' ? '\n' : `\n\n${tx(DEMO_HANDOFF_NOTE, DEMO_HANDOFF_NOTE_EN)}`
+    const reasonTexts = tx(HANDOFF_TEXT, HANDOFF_TEXT_EN)
+    const text = again
+      ? `${again}${tx('Нэмэлт мэдээлэл байвал энд бичээрэй.', 'If you have more details, write them here.')}`
+      : `${reasonTexts[u.handoff as keyof typeof HANDOFF_TEXT] ?? reasonTexts.customer_request}${demoNote}\n${tx('Тэр хооронд бараа, үлдэгдлийн талаар надаас асууж болно.', 'Meanwhile you can still ask me about products and stock.')}`
     return done({ ...empty, text, intent: 'handoff', handoff: u.handoff, events: [`handover:${u.handoff}`] })
   }
 
@@ -261,44 +287,53 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
     const found = own ?? (u.phone ? await input.lookupOrder(number, u.phone) : null)
     if (found) {
       state.pendingOrderLookup = null
-      return done({ ...empty, text: `Захиалгын төлөв:\n${orderLine(found)}\nДэлгэрэнгүй явцыг захиалгын хуудаснаас харна.`, intent: 'order_status', events: ['order_status'], actions: [{ type: 'link', href: `/orders/${found.number}`, label: `Захиалга №${found.number}` }] })
+      return done({ ...empty, text: tx(`Захиалгын төлөв:\n${orderLine(found)}\nДэлгэрэнгүй явцыг захиалгын хуудаснаас харна.`, `Order status:\n${orderLine(found, lang)}\nYou can see the full progress on the order page.`), intent: 'order_status', events: ['order_status'], actions: [{ type: 'link', href: `/orders/${found.number}`, label: tx(`Захиалга №${found.number}`, `Order ${found.number}`) }] })
     }
     if (!u.phone) {
       state.pendingOrderLookup = { number, at: now }
-      return done({ ...empty, text: `${number} захиалгыг шалгахын тулд захиалгад өгсөн утасны дугаараа бичнэ үү.`, intent: 'order_status', events: ['order_status'] })
+      return done({ ...empty, text: tx(`${number} захиалгыг шалгахын тулд захиалгад өгсөн утасны дугаараа бичнэ үү.`, `To check order ${number}, please write the phone number you gave with the order.`), intent: 'order_status', events: ['order_status'] })
     }
     state.pendingOrderLookup = null
-    return done({ ...empty, text: `${number} дугаартай, ${u.phone.slice(0, 4)}… утастай захиалга олдсонгүй. Дугаар, утсаа шалгаад дахин бичнэ үү.`, intent: 'order_status', events: ['order_status', 'unanswered'] })
+    return done({ ...empty, text: tx(`${number} дугаартай, ${u.phone.slice(0, 4)}… утастай захиалга олдсонгүй. Дугаар, утсаа шалгаад дахин бичнэ үү.`, `I could not find order ${number} with a phone number starting ${u.phone.slice(0, 4)}…. Please check the number and the phone and write them again.`), intent: 'order_status', events: ['order_status', 'unanswered'] })
   }
   if (u.policy === 'tracking') {
     const answer = policyAnswer(tc, 'tracking')
     const mine = await input.visitorOrders()
-    const text = mine.length ? `Энэ хөтчөөр хийсэн таны захиалгууд:\n${mine.slice(0, 5).map(orderLine).join('\n')}\n\n${answer.text}` : answer.text
+    const text = mine.length ? `${tx('Энэ хөтчөөр хийсэн таны захиалгууд', 'Your orders made in this browser')}:\n${mine.slice(0, 5).map((o) => orderLine(o, lang)).join('\n')}\n\n${answer.text}` : answer.text
     return done({ ...answer, text, intent: 'order_status' })
   }
 
   // A bare "тийм"/"үгүй" with no draft to confirm (e.g. repeated after the order was created).
   if ((u.yes || u.no) && !draft) {
     const text = state.lastOrderNumber && u.yes
-      ? `Захиалга №${state.lastOrderNumber} аль хэдийн бүртгэгдсэн — дахин үүсгэхгүй. Төлбөр, явцыг [захиалгын хуудаснаас](/orders/${state.lastOrderNumber}) харна уу.`
-      : 'За. Өөр юугаар туслах вэ?'
-    return done({ ...empty, text, intent: 'ack', suggestions: ['Ямар бараа байна?', 'Хүргэлт хэд хоног вэ?'] })
+      ? tx(`Захиалга №${state.lastOrderNumber} аль хэдийн бүртгэгдсэн — дахин үүсгэхгүй. Төлбөр, явцыг [захиалгын хуудаснаас](/orders/${state.lastOrderNumber}) харна уу.`, `Order ${state.lastOrderNumber} is already registered — I will not create it again. See its payment and progress on the [order page](/orders/${state.lastOrderNumber}).`)
+      : tx('За. Өөр юугаар туслах вэ?', 'Okay. What else can I help you with?')
+    return done({ ...empty, text, intent: 'ack', suggestions: tx(['Ямар бараа байна?', 'Хүргэлт хэд хоног вэ?'], ['What do you sell?', 'How many days is delivery?']) })
   }
 
   // Name and phone left while waiting for a person: pass them on.
   if (state.handoffReason && u.phone && !asksAboutProduct && !u.policy && u.raw.replace(/[\d\s+()-]/g, '').length <= 40) {
-    return done({ ...empty, text: 'Баярлалаа, мэдээллийг тань ажилтанд дамжууллаа. Өөр асуух зүйл байвал энд бичээрэй.', intent: 'contact_capture', handoff: state.handoffReason, events: ['contact_left'] })
+    return done({ ...empty, text: tx('Баярлалаа, мэдээллийг тань ажилтанд дамжууллаа. Өөр асуух зүйл байвал энд бичээрэй.', 'Thank you, I have passed your details to a staff member. If you have any other questions, write them here.'), intent: 'contact_capture', handoff: state.handoffReason, events: ['contact_left'] })
   }
 
   // ── 3. Small talk ──
-  if (u.thanks) return done({ ...empty, text: 'Зүгээр ээ 😊 Өөр асуух зүйл байвал чөлөөтэй бичээрэй.', intent: 'thanks' })
+  if (u.thanks) return done({ ...empty, text: tx('Зүгээр ээ 😊 Өөр асуух зүйл байвал чөлөөтэй бичээрэй.', 'You are welcome 😊 If you have any other questions, feel free to ask.'), intent: 'thanks' })
   if (u.greeting && !asksAboutProduct && !u.policy) {
     const first = !input.history.some((m) => m.role === 'user')
     return done({
       ...empty,
-      text: first ? `${tc.settings.greeting}${focusProduct ? `\nТа одоо ${link(focusProduct)}-г үзэж байна — өнгө, хэмжээ, үлдэгдлийг нь асууж болно.` : ''}` : 'Сайн байна уу! Юугаар туслах вэ?',
+      text: en
+        ? first
+          ? `${ENGLISH_GREETING}${focusProduct ? `\nYou are looking at ${link(focusProduct)} right now — you can ask about its colours, sizes and stock.` : ''}`
+          : 'Hello! How can I help you?'
+        : first
+          ? `${tc.settings.greeting}${focusProduct ? `\nТа одоо ${link(focusProduct)}-г үзэж байна — өнгө, хэмжээ, үлдэгдлийг нь асууж болно.` : ''}`
+          : 'Сайн байна уу! Юугаар туслах вэ?',
       intent: 'greeting',
-      suggestions: ['Ямар hoodie байна?', 'Хар hoodie L размер байгаа юу?', '200,000₮-өөс доош ямар цамц байна?', 'Хүргэлт хэд хоног вэ?'],
+      suggestions: tx(
+        ['Ямар hoodie байна?', 'Хар hoodie L размер байгаа юу?', '200,000₮-өөс доош ямар цамц байна?', 'Хүргэлт хэд хоног вэ?'],
+        ['What hoodies do you have?', 'Is the black hoodie available in size L?', 'Anything under 200,000₮?', 'How many days is delivery?'],
+      ),
     })
   }
 
@@ -336,7 +371,7 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
     } else if (has('sizes')) answer = sizesAnswer(tc, product, q, focus, now)
     else if (has('price')) answer = priceAnswer(tc, product, q, focus, now)
     else if (has('material') || has('care') || has('fit') || has('description')) answer = factsAnswer(tc, product, q, focus, now)
-    else if (has('images')) answer = imagesAnswer(product)
+    else if (has('images')) answer = imagesAnswer(product, tc)
     else if (has('recommend') && input.askAi) {
       const ai = await aiAnswer(input, focus)
       if (ai.answer) return done({ ...ai.answer, intent: 'recommendation', mode: 'ai', ai: ai.ai })
@@ -361,13 +396,13 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
         actions: parts
           .flatMap((a, i) => a.actions.filter((x) => x.type === 'add_to_cart').map((x) => ({ ...x, label: `${x.label} · ${ambiguous[i].name}` })))
           .slice(0, 3),
-        suggestions: ['Авъя', 'Хүргэлт хэд хоног вэ?'],
+        suggestions: tx(['Авъя', 'Хүргэлт хэд хоног вэ?'], ['I will take it', 'How many days is delivery?']),
         events: ['variant_check'],
         candidates: ambiguous.map((p) => p.id),
         intent: 'product',
       })
     }
-    return done({ ...listAnswer(tc, ambiguous, 'Аль барааны талаар асууж байна вэ?'), intent: 'clarify', events: ['clarify'] })
+    return done({ ...listAnswer(tc, ambiguous, tx('Аль барааны талаар асууж байна вэ?', 'Which product do you mean?')), intent: 'clarify', events: ['clarify'] })
   }
   if (q.topics.includes('compare') && candidates.length >= 2) return done({ ...compareAnswer(tc, candidates), intent: 'product' })
   if (q.topics.includes('size_advice')) return done({ ...sizeAdviceAnswer(tc, focusProduct, input.text), intent: 'product' })
@@ -382,10 +417,12 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
     const cats = listCategories(tc).filter((c) => c.productCount > 0)
     return done({
       ...empty,
-      text: `Манайд ${catalog.length} бараа ${cats.length} ангилалд байна:\n${cats.map((c) => `- [${c.name}](/shop/${c.slug}) — ${c.productCount} бараа${c.priceFrom ? `, ${money(c.priceFrom)}-өөс` : ''}`).join('\n')}\nАль төрлийг сонирхож байна вэ?`,
+      text: en
+        ? `We have ${catalog.length} products in ${cats.length} categories:\n${cats.map((c) => `- [${c.name}](/shop/${c.slug}) — ${c.productCount} product${c.productCount === 1 ? '' : 's'}${c.priceFrom ? `, from ${money(c.priceFrom)}` : ''}`).join('\n')}\nWhich kind are you interested in?`
+        : `Манайд ${catalog.length} бараа ${cats.length} ангилалд байна:\n${cats.map((c) => `- [${c.name}](/shop/${c.slug}) — ${c.productCount} бараа${c.priceFrom ? `, ${money(c.priceFrom)}-өөс` : ''}`).join('\n')}\nАль төрлийг сонирхож байна вэ?`,
       intent: 'catalog',
       events: ['search'],
-      suggestions: ['Ямар hoodie байна?', 'Өвөлд ямар хувцас тохирох вэ?'],
+      suggestions: tx(['Ямар hoodie байна?', 'Өвөлд ямар хувцас тохирох вэ?'], ['What hoodies do you have?', 'What should I wear in winter?']),
     })
   }
 
@@ -399,7 +436,7 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
   }
   if (u.topics.includes('recommend')) {
     const featured = sortCatalog(catalog, 'featured').slice(0, 6)
-    return done({ ...listAnswer(tc, featured, 'Одоогоор онцолж буй бараанууд (дэлгүүрийн сонголтоор):'), intent: 'recommendation', events: ['recommendation', 'search'] })
+    return done({ ...listAnswer(tc, featured, tx('Одоогоор онцолж буй бараанууд (дэлгүүрийн сонголтоор):', 'Featured products right now (the shop’s own picks):')), intent: 'recommendation', events: ['recommendation', 'search'] })
   }
 
   // ── 8. Fallback ──
@@ -437,6 +474,8 @@ async function aiAnswer(input: TurnInput, focus: Focus | null): Promise<{ answer
 
 /** Products matching type, price, colour/size (same in-stock variant), season and audience. */
 function search(tc: ToolContext, u: Understood, typed: CatalogProduct[], named: CatalogProduct[]): Answer | null {
+  const en = tc.lang === 'en'
+  const tx = <T,>(mn: T, enText: T): T => (en ? enText : mn)
   let pool = typed.length ? typed : named.length > 1 ? named : tc.catalog
   const notes: string[] = []
   if (u.maxPrice !== null) pool = pool.filter((p) => p.minPrice <= u.maxPrice!)
@@ -446,7 +485,7 @@ function search(tc: ToolContext, u: Understood, typed: CatalogProduct[], named: 
   if (tags.length) {
     const tagged = pool.filter((p) => tags.some((t) => p.tags.includes(t)))
     if (tagged.length) pool = tagged
-    else notes.push(`${tags.map((t) => TAG_LABELS[t].toLowerCase()).join(', ')} гэж тэмдэглэсэн бараа энэ шүүлтүүрт алга`)
+    else notes.push(en ? `no products tagged ${tags.map((t) => TAG_LABELS_EN[t] ?? t).join(', ')} match this filter` : `${tags.map((t) => TAG_LABELS[t].toLowerCase()).join(', ')} гэж тэмдэглэсэн бараа энэ шүүлтүүрт алга`)
   }
   const hues = new Set(u.colors.map((c) => c.hue))
   if (hues.size || u.sizes.length) {
@@ -460,50 +499,69 @@ function search(tc: ToolContext, u: Understood, typed: CatalogProduct[], named: 
     )
   }
   const type = u.garments.map((g) => g.word).join(', ')
-  const parts = [
-    u.colors.length ? `${[...hues].map((h) => HUE_LABELS[h]).join('/')} өнгөтэй` : '',
-    u.sizes.length ? `${u.sizes.map(sizeLabel).join('/')} хэмжээтэй бэлэн` : '',
-    u.audience === 'women' ? 'эмэгтэй' : u.audience === 'men' ? 'эрэгтэй' : '',
-    tags.length && !notes.length ? `${tags.map((t) => TAG_LABELS[t].toLowerCase()).join(', ')} тохирох` : '',
-    type || 'бараа',
-  ].filter(Boolean)
-  const limit = u.maxPrice !== null ? `${money(u.maxPrice)}-өөс доош ` : u.minPrice !== null ? `${money(u.minPrice)}-өөс дээш ` : ''
-  const described = `${limit}${parts.join(' ')}`
+  const parts = en
+    ? [
+        u.audience === 'women' ? "women's" : u.audience === 'men' ? "men's" : '',
+        u.colors.length ? [...hues].map((h) => HUE_LABELS_EN[h]).join('/') : '',
+        tags.length && !notes.length ? tags.map((t) => TAG_LABELS_EN[t] ?? t).join(', ') : '',
+        type || 'products',
+        u.sizes.length ? `available in size ${u.sizes.map((s) => (s === 'ONE SIZE' ? 'One size' : s)).join('/')}` : '',
+      ].filter(Boolean)
+    : [
+        u.colors.length ? `${[...hues].map((h) => HUE_LABELS[h]).join('/')} өнгөтэй` : '',
+        u.sizes.length ? `${u.sizes.map(sizeLabel).join('/')} хэмжээтэй бэлэн` : '',
+        u.audience === 'women' ? 'эмэгтэй' : u.audience === 'men' ? 'эрэгтэй' : '',
+        tags.length && !notes.length ? `${tags.map((t) => TAG_LABELS[t].toLowerCase()).join(', ')} тохирох` : '',
+        type || 'бараа',
+      ].filter(Boolean)
+  const limit = en
+    ? u.maxPrice !== null ? ` under ${money(u.maxPrice)}` : u.minPrice !== null ? ` over ${money(u.minPrice)}` : ''
+    : u.maxPrice !== null ? `${money(u.maxPrice)}-өөс доош ` : u.minPrice !== null ? `${money(u.minPrice)}-өөс дээш ` : ''
+  const described = en ? `${parts.join(' ')}${limit}` : `${limit}${parts.join(' ')}`
   if (pool.length === 0) {
     const base = typed.length ? typed : tc.catalog
     const cheapest = [...base].sort((a, b) => a.minPrice - b.minPrice)[0]
     return {
-      text: `Уучлаарай, ${described} одоогоор олдсонгүй.${cheapest && u.maxPrice !== null ? ` Хамгийн хямд нь ${link(cheapest)} — ${money(cheapest.minPrice)}.` : ''} Шүүлтүүрээ өөрчлөөд асуух уу?`,
+      text: en
+        ? `Sorry, I could not find ${described} right now.${cheapest && u.maxPrice !== null ? ` The cheapest is ${link(cheapest)} — ${money(cheapest.minPrice)}.` : ''} Would you like to change the filter?`
+        : `Уучлаарай, ${described} одоогоор олдсонгүй.${cheapest && u.maxPrice !== null ? ` Хамгийн хямд нь ${link(cheapest)} — ${money(cheapest.minPrice)}.` : ''} Шүүлтүүрээ өөрчлөөд асуух уу?`,
       productIds: cheapest && u.maxPrice !== null ? [cheapest.id] : [],
-      actions: [{ type: 'link', href: '/shop', label: 'Бүх бараа' }],
-      suggestions: ['Ямар бараа байна?'],
+      actions: [{ type: 'link', href: '/shop', label: tx('Бүх бараа', 'All products') }],
+      suggestions: [tx('Ямар бараа байна?', 'What do you sell?')],
       events: ['search', 'not_in_catalogue'],
     }
   }
   if (u.cheapest || u.priciest) pool = [...pool].sort((a, b) => (u.cheapest ? a.minPrice - b.minPrice : b.minPrice - a.minPrice))
   const heading = u.cheapest
-    ? `Хамгийн хямд нь: ${link(pool[0])} — **${money(pool[0].minPrice)}**.`
+    ? tx(`Хамгийн хямд нь: ${link(pool[0])} — **${money(pool[0].minPrice)}**.`, `The cheapest is ${link(pool[0])} — **${money(pool[0].minPrice)}**.`)
     : u.priciest
-      ? `Хамгийн үнэтэй нь: ${link(pool[0])} — **${money(pool[0].minPrice)}**.`
+      ? tx(`Хамгийн үнэтэй нь: ${link(pool[0])} — **${money(pool[0].minPrice)}**.`, `The most expensive is ${link(pool[0])} — **${money(pool[0].minPrice)}**.`)
       : `${described.charAt(0).toUpperCase()}${described.slice(1)} (${pool.length}):`
   const list = listAnswer(tc, pool, `${heading}${notes.length ? `\n(${notes.join('; ')})` : ''}`)
   return { ...list, events: u.topics.includes('recommend') ? ['recommendation', 'search'] : ['search'] }
 }
 
 function fallbackAnswer(tc: ToolContext, u: Understood, focusProduct: CatalogProduct | null, state: ChatState): Answer {
+  const en = tc.lang === 'en'
+  const tx = <T,>(mn: T, enText: T): T => (en ? enText : mn)
   const again = (state.unanswered ?? 0) >= 1
   const looksLikeProduct = u.buy || u.topics.includes('stock') || u.topics.includes('price')
   const lines = [
-    looksLikeProduct ? 'Уучлаарай, ийм бараа манай сангаас олдсонгүй.' : 'Уучлаарай, энэ асуултад дэлгүүрийн сангаас баттай хариулт олдсонгүй — таамаглаж хэлэхгүй.',
-    looksLikeProduct ? `Манайд: ${tc.categories.map((c) => c.name.toLowerCase()).join(', ')} байна.` : '',
-    focusProduct ? `${link(focusProduct)}-ийн үнэ, өнгө, хэмжээ, үлдэгдэл, материалын талаар асууж болно.` : 'Бараа, өнгө, хэмжээ, үлдэгдэл, үнэ, хүргэлт, буцаалтын талаар асууж болно.',
-    again ? 'Хүн хэрэгтэй бол «ажилтантай холбогдох» гэж бичээрэй — яриаг ажилтанд шилжүүлнэ.' : '',
+    looksLikeProduct
+      ? tx('Уучлаарай, ийм бараа манай сангаас олдсонгүй.', 'Sorry, I could not find that product in our catalogue.')
+      : tx('Уучлаарай, энэ асуултад дэлгүүрийн сангаас баттай хариулт олдсонгүй — таамаглаж хэлэхгүй.', 'Sorry, I could not find a reliable answer to that in the shop database, and I will not guess.'),
+    looksLikeProduct ? tx(`Манайд: ${tc.categories.map((c) => c.name.toLowerCase()).join(', ')} байна.`, `We carry: ${tc.categories.map((c) => c.name.toLowerCase()).join(', ')}.`) : '',
+    focusProduct
+      ? tx(`${link(focusProduct)}-ийн үнэ, өнгө, хэмжээ, үлдэгдэл, материалын талаар асууж болно.`, `You can ask about the price, colours, sizes, stock and material of ${link(focusProduct)}.`)
+      : tx('Бараа, өнгө, хэмжээ, үлдэгдэл, үнэ, хүргэлт, буцаалтын талаар асууж болно.', 'You can ask about products, colours, sizes, stock, prices, delivery and returns.'),
+    again ? tx('Хүн хэрэгтэй бол «ажилтантай холбогдох» гэж бичээрэй — яриаг ажилтанд шилжүүлнэ.', 'If you need a person, write "talk to a person" and I will hand this chat over to staff.') : '',
   ].filter(Boolean)
+  const human = tx('Ажилтантай холбогдох', 'Talk to a person')
   return {
     text: lines.join('\n'),
     productIds: [],
     actions: [],
-    suggestions: again ? ['Ажилтантай холбогдох', 'Ямар бараа байна?'] : ['Ямар бараа байна?', 'Хүргэлт хэд хоног вэ?', 'Ажилтантай холбогдох'],
+    suggestions: again ? [human, tx('Ямар бараа байна?', 'What do you sell?')] : [tx('Ямар бараа байна?', 'What do you sell?'), tx('Хүргэлт хэд хоног вэ?', 'How many days is delivery?'), human],
     events: looksLikeProduct ? ['unanswered', 'not_in_catalogue'] : ['unanswered'],
   }
 }
