@@ -155,7 +155,7 @@ export function CheckoutForm({ lines, subtotal, shipping }: { lines: CartLine[];
     >
       <div className="space-y-9">
         <p className="-mt-4 text-[12.5px] text-stone-600">
-          Туршиж үзэх үү?{' '}
+          Жишээ сайт тул бодит төлбөр авахгүй.{' '}
           <button
             type="button"
             className="font-medium text-ink underline underline-offset-2"

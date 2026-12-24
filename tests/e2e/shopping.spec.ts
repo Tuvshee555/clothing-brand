@@ -23,7 +23,7 @@ test('shopper: variant stock → cart → checkout → simulated QPay → demo a
 
   await expect(page).toHaveURL(/\/checkout$/)
   // The whole store is labelled a demo in the announcement bar; checkout itself reads like a real one.
-  await expect(page.getByText(/Демо дэлгүүр/).first()).toBeAttached()
+  await expect(page.getByText('Жишээ сайт', { exact: true }).first()).toBeAttached()
   // Every missing field is listed at once (the server enforces the same rules).
   const submit = page.getByRole('button', { name: /^Захиалах · / })
   await submit.click()

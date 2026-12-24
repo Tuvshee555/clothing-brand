@@ -24,8 +24,10 @@ export const BRAND = {
   /** Where the "back to portfolio" link points. */
   portfolioUrl: process.env.NEXT_PUBLIC_PORTFOLIO_URL ?? 'https://www.ursgaldigital.com/portfolio/fashion',
   agencyName: 'Ursgal Digital',
+  /** «Ийм сайт хийлгэх»: where a shop owner orders a site like this one. */
+  orderUrl: 'https://www.ursgaldigital.com/avah',
 } as const
 
 /** Shown wherever a visitor could mistake the demo for a real shop. */
 export const DEMO_NOTICE =
-  'Энэ бол Ursgal Digital-ын портфолио демо. Брэнд, бүтээгдэхүүн, үнэ, үлдэгдэл бүгд зохиомол бөгөөд бодит худалдан авалт, төлбөр хийгдэхгүй.'
+  'Энэ бол Ursgal Digital-ын хийсэн жишээ сайт. Брэнд, бүтээгдэхүүн, үнэ, үлдэгдэл бүгд зохиомол, бодит захиалга, төлбөр авахгүй.'

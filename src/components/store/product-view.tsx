@@ -3,7 +3,7 @@
 import { Minus, Plus, X, ZoomIn } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState, useTransition, type MouseEvent as ReactMouseEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition, type MouseEvent as ReactMouseEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/feedback'
 import { AVAILABILITY_LABELS, MAX_LINE_QUANTITY, sizeLabel, variantAvailability } from '@/lib/catalog'
@@ -109,6 +109,8 @@ export function ProductView({
     product.colors.find((c) => product.variants.some((v) => v.colorId === c.id && v.isActive && (stock[v.id]?.stock ?? 0) > 0)) ?? product.colors[0]
   const [colorId, setColorId] = useState(product.colors.find((c) => c.code === initialColor)?.id ?? firstAvailableColor?.id ?? '')
   const [size, setSize] = useState<string | null>(product.sizes.length === 1 ? product.sizes[0] : null)
+  const [needSize, setNeedSize] = useState(false)
+  const sizesRef = useRef<HTMLDivElement>(null)
   const [qty, setQty] = useState(1)
   const [error, setError] = useState<string | null>(null)
   const [lightbox, setLightbox] = useState<number | null>(null)
@@ -149,6 +151,12 @@ export function ProductView({
   }
 
   const add = () => {
+    if (!size) {
+      // Tapped too early: show where to choose instead of doing nothing.
+      setNeedSize(true)
+      sizesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
     if (!variant || !sellable) return
     setError(null)
     start(async () => {
@@ -170,7 +178,7 @@ export function ProductView({
         <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory overflow-x-auto sm:mx-0 lg:hidden">
           {images.map((img, i) => (
             <button key={img.id} type="button" onClick={() => setLightbox(i)} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-bone" aria-label={`${img.alt} — томруулах`}>
-              <Image src={img.url} alt={img.alt} fill sizes="100vw" preload={i === 0} className="object-cover" />
+              <Image src={img.url} alt={img.alt} fill sizes="(min-width: 640px) 100vw, 70vw" preload={i === 0} className="object-cover" />
               <span className="tabular absolute bottom-3 right-3 bg-paper/85 px-2 py-0.5 text-[11px]">
                 {i + 1} / {images.length}
               </span>
@@ -236,10 +244,10 @@ export function ProductView({
           </div>
         </div>
 
-        <div className="mt-7">
+        <div ref={sizesRef} className="mt-7">
           <div className="flex items-center justify-between text-[13px]">
             <p>
-              <span className="text-stone-600">Хэмжээ:</span> <span className="font-medium">{size ? sizeLabel(size) : 'сонгоно уу'}</span>
+              <span className="text-stone-600">Хэмжээ:</span> <span className={cn('font-medium', needSize && 'text-danger')}>{size ? sizeLabel(size) : 'сонгоно уу'}</span>
             </p>
             <a href="#size-guide" className="text-stone-600 underline underline-offset-4 hover:text-ink">
               Хэмжээний заавар
@@ -260,6 +268,7 @@ export function ProductView({
                   aria-label={`${sizeLabel(s)} — ${AVAILABILITY_LABELS[state]}`}
                   onClick={() => {
                     setSize(s)
+                    setNeedSize(false)
                     setQty(1)
                     setError(null)
                   }}
@@ -321,7 +330,7 @@ export function ProductView({
             </button>
           </div>
           {/* min-w-0 + truncate: the button may shrink on a 360px phone instead of widening the page. */}
-          <Button size="lg" className="h-13 min-w-0 flex-1" onClick={add} disabled={!size || !sellable || pending}>
+          <Button size="lg" className="h-13 min-w-0 flex-1 px-3! tracking-[0.06em]!" onClick={add} disabled={(!!size && !sellable) || pending}>
             <span className="truncate">{pending ? 'Нэмж байна…' : !size ? 'Хэмжээ сонгох' : sellable ? 'Сагсанд нэмэх' : 'Дууссан'}</span>
           </Button>
         </div>

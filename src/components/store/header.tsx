@@ -12,25 +12,28 @@ import { CartButton } from './cart-drawer'
 import { AssistantHeaderButton, MobileMenu, SearchButton } from './header-client'
 import { WishlistCount } from './wishlist'
 
+/** «Жишээ сайт · Ийм сайт хийлгэх»: the one sample label, and the way to order a site like this. */
 export async function AnnouncementBar() {
   const { info } = await getStoreContent()
+  // The label beside it already says this is a sample, so the offer drops its own «Демо …» part.
+  const offer = info.announcementEnabled
+    ? info.announcement
+        .split(' · ')
+        .filter((part) => !part.startsWith('Демо'))
+        .join(' · ')
+    : ''
   return (
     <div className="bg-ink text-white">
-      <div className="container-page flex min-h-9 items-center justify-center gap-6 py-1.5 text-[11.5px] leading-snug tracking-[0.04em] sm:h-9 sm:justify-between sm:py-0">
-        <span className="hidden text-white/60 sm:inline">Портфолио демо — зохиомол брэнд</span>
-        {/* Two lines on a phone rather than an offer cut off mid-word. */}
-        <p className="line-clamp-2 text-center sm:truncate">
-          {info.announcementEnabled ? (
-            <>
-              <span className="sm:hidden">Демо дэлгүүр · </span>
-              {info.announcement}
-            </>
-          ) : (
-            'Демо дэлгүүр — бодит худалдаа, төлбөр хийгдэхгүй'
-          )}
-        </p>
-        <a href={BRAND.portfolioUrl} className="hidden items-center gap-1 text-white/70 transition hover:text-white sm:inline-flex">
-          {BRAND.agencyName} <ArrowUpRight className="h-3.5 w-3.5" />
+      <div className="container-page flex h-9 items-center justify-center gap-6 text-[12.5px] tracking-[0.02em] sm:justify-between">
+        <p className="hidden truncate text-white/75 sm:block">{offer}</p>
+        <a href={BRAND.orderUrl} target="_blank" rel="noopener" className="flex h-9 shrink-0 items-center gap-2 whitespace-nowrap">
+          <span className="text-white/70">Жишээ сайт</span>
+          <span className="text-white/40" aria-hidden>
+            ·
+          </span>
+          <span className="inline-flex items-center gap-1 font-medium underline decoration-white/40 underline-offset-4">
+            Ийм сайт хийлгэх <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+          </span>
         </a>
       </div>
     </div>
@@ -46,8 +49,10 @@ export async function Header() {
   const nav = await getNavigation()
   const featured = nav.collections.find((c) => c.slug === 'winter-edit') ?? nav.collections[0]
   const navLink = 'link-underline py-1 text-[12.5px] uppercase tracking-[0.12em]'
+  // No backdrop-blur on the header: it would become the box that the phone menu and search panel
+  // (position: fixed, rendered inside it) are cut to. z-50 keeps them over the checkout bar.
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-paper/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-stone-200 bg-paper">
       <div className="container-page grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-4">
         <div className="flex items-center gap-1">
           <MobileMenu categories={nav.categories} collections={nav.collections} />

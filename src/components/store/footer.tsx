@@ -80,8 +80,8 @@ export async function Footer() {
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col gap-4 py-6 text-[12px] text-white/55 md:flex-row md:items-center md:justify-between">
           <p className="max-w-3xl leading-relaxed">{DEMO_NOTICE}</p>
-          <a href={BRAND.portfolioUrl} className="inline-flex shrink-0 items-center gap-1.5 text-white/80 hover:text-white">
-            {BRAND.agencyName} портфолио <ArrowUpRight className="h-3.5 w-3.5" />
+          <a href={BRAND.orderUrl} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-1.5 text-white/80 hover:text-white py-1 text-[14px] font-medium underline underline-offset-4">
+            Ийм сайт хийлгэх <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>
       </div>

@@ -161,8 +161,8 @@ export function MobileMenu({ categories, collections }: { categories: NavItem[];
                 <li><Link href="/about" onClick={close}>Брэндийн тухай</Link></li>
                 <li><Link href="/admin/login" onClick={close}>Удирдлагын самбар (демо)</Link></li>
               </ul>
-              <a href={BRAND.portfolioUrl} className="flex items-center gap-1.5 border-t border-stone-200 pt-6 text-sm text-stone-600">
-                {BRAND.agencyName} портфолио руу буцах <ArrowUpRight className="h-4 w-4" />
+              <a href={BRAND.orderUrl} target="_blank" rel="noopener" className="flex items-center gap-1.5 border-t border-stone-200 pt-6 text-sm text-stone-600">
+                Ийм сайт хийлгэх <ArrowUpRight className="h-4 w-4" />
               </a>
             </div>
           </nav>
