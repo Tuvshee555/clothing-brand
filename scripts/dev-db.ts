@@ -14,7 +14,9 @@ import path from 'node:path'
 
 const PORT = Number(process.env.DEV_DB_PORT || 54328)
 const NAME = 'manan_dev'
+// Postgres refuses a data folder others can read, so it sits one level below the folder root opens up.
 const DIR = path.join(process.cwd(), '.dev-db')
+const DATA = path.join(DIR, 'pgdata')
 const READY = path.join(DIR, 'SETUP_DONE')
 const URL = `postgres://postgres:postgres@127.0.0.1:${PORT}/${NAME}`
 
@@ -26,7 +28,7 @@ async function main() {
     chmodSync(DIR, 0o755)
   }
   const pg = new EmbeddedPostgres({
-    databaseDir: DIR,
+    databaseDir: DATA,
     port: PORT,
     user: 'postgres',
     password: 'postgres',
@@ -36,7 +38,7 @@ async function main() {
     initdbFlags: ['--encoding=UTF8', '--locale=C'],
     onLog: () => {},
   })
-  if (!existsSync(path.join(DIR, 'PG_VERSION'))) await pg.initialise()
+  if (!existsSync(path.join(DATA, 'PG_VERSION'))) await pg.initialise()
   await pg.start()
   const stop = async () => {
     await pg.stop()

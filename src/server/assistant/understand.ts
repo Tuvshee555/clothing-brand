@@ -23,6 +23,7 @@ import {
   parsePhone,
   parseQuantity,
 } from '@/lib/chat/intents'
+import { ARRIVES_WHEN, BODY_NUMBERS, BROKEN_GOODS, COUNTRYSIDE, FOR_MEN, FOR_WOMEN, isNamedKind, MADE_OF, MY_ORDER, PLAIN_CHEAP, PRICIEST, SIZE_WORRY, WHERE_IS_SHOP } from '@/lib/chat/everyday'
 import type { HandoffReason } from '@/lib/chat/handover'
 import { isCaseSuffixedForm, isOneEditApart, phoneticLatinText, phoneticTokenMatches, scriptOf } from '@/lib/chat/text'
 
@@ -157,7 +158,7 @@ export function understand(raw: string): Understood {
 
   let handoff: HandoffReason | null = null
   if (PAYMENT_CLAIM.test(probe) && !PAYMENT_QUESTION.test(probe)) handoff = 'payment_claim'
-  else if (COMPLAINT.test(probe)) handoff = 'complaint'
+  else if (BROKEN_GOODS.test(probe) || COMPLAINT.test(probe)) handoff = 'complaint'
   else if (HUMAN_REQUEST.test(probe) || isFrustrated(text) || isFrustrated(norm)) handoff = 'customer_request'
 
   const topics: Topic[] = []
@@ -166,10 +167,10 @@ export function understand(raw: string): Understood {
   add('other_color', T.otherColor.test(probe))
   add('other_size', T.otherSize.test(probe))
   add('colors', T.colors.test(probe))
-  add('size_advice', T.sizeAdvice.test(probe))
+  add('size_advice', T.sizeAdvice.test(probe) || (SIZE_WORRY.test(probe) && /\d|(?:^|\s)(?:X*S|M|X*L)(?=\s|$)/iu.test(text) && garmentMentions(norm).length === 0 && !/(?:соли|сольж|solij|solih|буцаа)/iu.test(probe)) || (BODY_NUMBERS.test(probe) && /(?:размер|хэмжээ|өмс|omso|umsu|size)/iu.test(probe)))
   add('sizes', T.sizes.test(probe) && !topics.includes('size_advice'))
   add('stock', T.stock.test(probe))
-  add('material', T.material.test(probe))
+  add('material', T.material.test(probe) || MADE_OF.test(probe))
   add('care', T.care.test(probe))
   add('fit', T.fit.test(probe) && !topics.includes('size_advice'))
   add('description', T.description.test(probe))
@@ -182,7 +183,14 @@ export function understand(raw: string): Understood {
   if (greeting) topics.length = 0
   const sizes = parseSizes(text, norm)
   const orderNumber = /(?:mn|мн)\s*-?\s*(\d{5,9})/iu.exec(text)?.[1]
-  const policyMatch = POLICY.find(([, re]) => re.test(probe))?.[0] ?? null
+  // A graphics card is not a bank card.
+  const policyProbe = probe.replace(/(?:видео|график|graphics?|video|дэлгэцийн)\s*-?\s*(?:карт|kart|card)/giu, ' ')
+  const known = POLICY.find(([, re]) => re.test(policyProbe))?.[0] ?? null
+  // "Захиалсан гутал ирэхгүй байна, хэзээ ирэх вэ" asks about the order, not about delivery days.
+  const policyMatch: PolicyTopic | null =
+    (known === null || known === 'delivery_time') && MY_ORDER.test(probe)
+      ? 'tracking'
+      : (known ?? (ARRIVES_WHEN.test(probe) ? 'delivery_time' : COUNTRYSIDE.test(probe) ? 'delivery' : WHERE_IS_SHOP.test(probe) ? 'contact' : null))
   // "Хүргэлт хэд хоног вэ" is a delivery-time question even though it also says "хүргэлт".
   const policy = policyMatch === 'delivery' && POLICY.find(([k]) => k === 'delivery_time')![1].test(probe) ? 'delivery_time' : policyMatch
 
@@ -208,15 +216,15 @@ export function understand(raw: string): Understood {
     quantity: parseQuantity(norm, text),
     maxPrice,
     minPrice,
-    cheapest: T.cheapest.test(probe),
-    priciest: T.priciest.test(probe),
+    cheapest: T.cheapest.test(probe) || PLAIN_CHEAP.test(probe),
+    priciest: T.priciest.test(probe) || PRICIEST.test(probe),
     catalogQuestion: T.catalog.test(norm) || T.catalog.test(text.toLowerCase()),
     // ("ямар размер / өнгө / үнэ … байдаг" asks about a product, not a browse.)
     browse: /(?:^|\s)ямар(?:\s+ямар)?\s+(?!(?:размер|хэмжээ|өнгө|үнэ|материал|даавуу)\S*\s)(?:\S+\s+){1,2}(?:байна|байгаа|бий|байдаг|зардаг)|(?:^|\s)юу\s+(?:байна|байгаа)|what\s+\S+\s+do\s+you\s+have/iu.test(norm),
     tags: TAG_PATTERNS.filter(([, re]) => re.test(probe)).map(([tag]) => tag),
-    audience: /(?:эмэгтэй|эмэгтэйчүүд|охид|бүсгүй|women|female|\bher\b)/iu.test(probe)
+    audience: /(?:эмэгтэй|эмэгтэйчүүд|охид|бүсгүй|women|female|\bher\b)/iu.test(probe) || FOR_WOMEN.test(probe)
       ? 'women'
-      : /(?:эрэгтэй|эрчүүд|залуу|\bmen\b|male|\bhim\b)/iu.test(probe)
+      : /(?:эрэгтэй|эрчүүд|залуу|\bmen\b|male|\bhim\b)/iu.test(probe) || FOR_MEN.test(probe)
         ? 'men'
         : null,
     // Only "children's …" itself; "хүүхдэдээ бэлэг" (a gift for my child) still searches the catalogue.
@@ -241,8 +249,12 @@ function nameTokens(p: CatalogProduct): string[] {
     .filter((w) => w.length >= 3 && !NAME_STOP.has(w))
 }
 
+/** An everyday word one letter away from a word in our names: "дулаан" (warm) is not «Улаан», "эрэгтэй" is not «Эмэгтэй», a jacket («хүрэм») is not brown («хүрэн»). */
+const NOT_A_TYPO = new Set(['дулаан', 'улаан', 'эрэгтэй', 'эмэгтэй', 'хүрэм', 'хүрэн'])
+
 function tokenMatch(messageToken: string, nameToken: string): boolean {
   if (messageToken === nameToken) return true
+  if (NOT_A_TYPO.has(messageToken) && NOT_A_TYPO.has(nameToken)) return false
   if (isCaseSuffixedForm(messageToken, nameToken) && messageToken.startsWith(nameToken)) return true
   return nameToken.length >= 5 && isOneEditApart(messageToken, nameToken)
 }
@@ -299,6 +311,11 @@ export function productRefs(u: Pick<Understood, 'norm' | 'garments'>, catalog: C
 
   const typed: CatalogProduct[] = []
   for (const g of u.garments) {
+    // «Ороолт» in a shared category (bags, accessories): only the scarves, not the hats and bags.
+    if (isNamedKind({ name: '' }, g.word) !== null) {
+      for (const p of catalog) if (isNamedKind(p, g.word) && !typed.includes(p)) typed.push(p)
+      continue
+    }
     const byName = catalog.filter((p) => normalizeText(p.name).split(' ').some((w) => tokenMatch(w, g.word) || tokenMatch(g.word, w)))
     const byCategory = catalog.filter((p) => g.categories.includes(p.categorySlug))
     for (const p of [...byName, ...byCategory]) if (!typed.includes(p)) typed.push(p)
@@ -310,6 +327,8 @@ export function productRefs(u: Pick<Understood, 'norm' | 'garments'>, catalog: C
 export function fitsGarment(p: CatalogProduct, u: Pick<Understood, 'garments'>): boolean {
   if (u.garments.length === 0) return true
   return u.garments.some(
-    (g) => g.categories.includes(p.categorySlug) || normalizeText(p.name).split(' ').some((w) => tokenMatch(w, g.word) || tokenMatch(g.word, w)),
+    (g) =>
+      isNamedKind(p, g.word) ??
+      (g.categories.includes(p.categorySlug) || normalizeText(p.name).split(' ').some((w) => tokenMatch(w, g.word) || tokenMatch(g.word, w))),
   )
 }

@@ -2,6 +2,7 @@
 // conversations through the handler (catalogue mode — no model) against a
 // cloned, seeded database, compare the answers with live rows and change the
 // rows (through the admin's own stock service) to prove the answer follows.
+import { plainWords } from '@/lib/test-shop'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { amountsIn, stockCountsIn } from '@/lib/fact-check'
@@ -236,7 +237,7 @@ describe('shopping help', () => {
   it('quotes the owner’s FAQ verbatim', async () => {
     const [faq] = await db.select().from(t.chatFaqs).limit(1)
     const r = await startChat(db).say(faq.question)
-    expect(r?.text).toBe(faq.answer)
+    expect(r?.text).toBe(plainWords(faq.answer))
   })
 })
 

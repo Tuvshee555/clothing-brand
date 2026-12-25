@@ -2,6 +2,7 @@ import 'server-only'
 import { asc, eq } from 'drizzle-orm'
 import { cacheLife, cacheTag } from 'next/cache'
 import type { Policies, SizeGuide, StoreInfo } from '@/lib/settings'
+import { plainWords } from '@/lib/test-shop'
 import { db } from '@/server/db'
 import type { Database } from '@/server/db/client'
 import * as t from '@/server/db/schema'
@@ -13,12 +14,14 @@ async function readSetting<T>(database: Database, key: string, fallback: T): Pro
   return (row?.value as T | undefined) ?? fallback
 }
 
-export function loadStoreInfo(database: Database) {
-  return readSetting<StoreInfo>(database, 'store', DEFAULT_STORE_INFO)
+export async function loadStoreInfo(database: Database) {
+  const info = await readSetting<StoreInfo>(database, 'store', DEFAULT_STORE_INFO)
+  return { ...info, contactHours: plainWords(info.contactHours) }
 }
 
-export function loadPolicies(database: Database) {
-  return readSetting<Policies>(database, 'policies', DEFAULT_POLICIES)
+export async function loadPolicies(database: Database) {
+  const policies = await readSetting<Policies>(database, 'policies', DEFAULT_POLICIES)
+  return Object.fromEntries(Object.entries(policies).map(([key, p]) => [key, { ...p, body: plainWords(p.body) }])) as unknown as Policies
 }
 
 export function loadShippingMethods(database: Database, { activeOnly = true } = {}) {

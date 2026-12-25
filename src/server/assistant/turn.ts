@@ -16,6 +16,7 @@
 import type { ChatAction } from '@/lib/assistant/types'
 import { sizeLabel, TAG_LABELS } from '@/lib/catalog'
 import { sortCatalog, type CatalogProduct } from '@/lib/catalog-filter'
+import { measurementText } from '@/lib/chat/everyday'
 import type { HandoffReason } from '@/lib/chat/handover'
 import { matchFaq } from '@/lib/chat/knowledge'
 import { detectLang, type Lang } from '@/lib/chat/lang'
@@ -37,6 +38,7 @@ import {
   type Answer,
   type Focus,
 } from './answers'
+import { askedLength, commonAnswer, sizesOf, tagWords, waterAnswer } from './common'
 import type { AiResult } from './llm'
 import { memoryNote } from './llm'
 import { pickCandidate, purchaseTurn, readDraft, type AddToCart, type OrderDraft, type PlaceChatOrder } from './purchase'
@@ -202,8 +204,25 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
     return done({ ...empty, text, intent: 'handoff', handoff: u.handoff, events: [`handover:${u.handoff}`] })
   }
 
+  // ── Everyday questions about the shop, not about a product (the owner's own FAQ still wins) ──
+  if (!draft) {
+    const common = commonAnswer(tc, u.probe)
+    if (common) {
+      const own = matchFaq(input.text, tc.faqs, FASHION_ALIASES)
+      return done(own ? { ...empty, text: own.answer, intent: 'faq', events: ['shop_faq'] } : { ...common, intent: 'policy' })
+    }
+  }
+
   // ── Which products the message refers to ──
-  const refs = productRefs(u, catalog)
+  const allRefs = productRefs(u, catalog)
+  // "Богино даашинз": the ones whose own description says short, never «…урт даашинз».
+  const length = askedLength(tc, u.norm, allRefs.typed)
+  const byLength = length
+    ? { named: length.word === 'богино' ? [] : allRefs.named, strong: length.word !== 'богино' && allRefs.strong, typed: length.products.length ? length.products : allRefs.typed.filter((p) => length.word !== 'богино' || !/(?:^|\s)урт(?:\s|$)/iu.test(p.name)) }
+    : allRefs
+  // "Эрэгтэй хар туфли 42": a women's shoe is never the answer, however well its name fits.
+  const suits = (p: CatalogProduct) => !u.audience || p.audience === u.audience || p.audience === 'unisex'
+  const refs = u.audience ? { ...byLength, named: byLength.named.filter(suits), typed: byLength.typed.some(suits) ? byLength.typed.filter(suits) : byLength.typed } : byLength
   let picked = u.numbered && candidates.length ? pickCandidate(input.text, candidates) : null
   // "2 L размер байгаа юу?": a pick from the last list followed by the question about it
   // (but "30 размер…", "2 ширхэг…" are a size and a quantity, not a pick).
@@ -231,7 +250,7 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
   const asksAboutProduct = u.topics.some((t) => PRODUCT_TOPICS.includes(t)) || u.colors.length > 0 || u.sizes.length > 0
   if (!product && !ambiguous.length && refs.typed.length) {
     if (focusProduct && refs.typed.includes(focusProduct) && (u.deictic || (!searching && asksAboutProduct))) product = focusProduct
-    else if (refs.typed.length === 1 && !searching) product = refs.typed[0]
+    else if (refs.typed.length === 1 && !searching && suits(refs.typed[0])) product = refs.typed[0]
     else if (u.deictic && !searching) ambiguous = refs.typed.filter(variantFits)
     // "Хар худи L бну?": a colour/size question over a small group (2–3 products) is checked for each.
     else if (!searching && (u.colors.length > 0 || u.sizes.length > 0) && refs.typed.length <= 3) {
@@ -240,6 +259,13 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
       if (narrowed.length === 1) product = narrowed[0]
       else ambiguous = narrowed
     }
+  }
+  // "Пүүз авмаар байна, 30 размер": the one that comes in it is the product; none: the search says so.
+  let noneFits = false
+  if (!product && !ambiguous.length && u.buy && !searching && refs.typed.length > 1 && (u.colors.length > 0 || u.sizes.length > 0)) {
+    const fits = refs.typed.filter(variantFits)
+    if (fits.length === 1) product = fits[0]
+    noneFits = fits.length === 0
   }
   // "Хар L байгаа юу?" right after a list: about the products just shown, not the whole catalogue.
   const recentList = state.candidates && now - state.candidates.at < 30 * 60_000 ? candidates : []
@@ -260,7 +286,10 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
   }
 
   // ── 1. Purchase layer ──
-  const bought = await purchaseTurn({
+  // "Бэлэг авмаар байна, 200₮ хүртэл юу байна?": a search with no product named is answered with
+  // the list, not with "which product?".
+  const browsingToBuy = noneFits || (searching && !product && !ambiguous.length && !draft)
+  const bought = browsingToBuy ? null : await purchaseTurn({
     u: q,
     tc,
     draft,
@@ -345,7 +374,7 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
 
   const productQuestion = (product || ambiguous.length) && asksAboutProduct
   if (u.policy && !productQuestion) {
-    if (u.policy === 'size_guide') return done({ ...sizeAdviceAnswer(tc, product ?? focusProduct, input.text), intent: 'policy' })
+    if (u.policy === 'size_guide') return done({ ...sizeAdviceAnswer(tc, product ?? focusProduct, measurementText(input.text)), intent: 'policy' })
     return done({ ...policyAnswer(tc, u.policy), intent: 'policy' })
   }
 
@@ -354,11 +383,13 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
   // named "…гутал". Say so instead of offering the adult one.
   if (u.kids) return done({ ...fallbackAnswer(tc, u, focusProduct, state), intent: 'fallback' })
   const withPolicy = (a: Answer): Answer => (u.policy && u.policy !== 'size_guide' ? { ...a, text: `${a.text}\n\n${policyAnswer(tc, u.policy).text}` } : a)
+  const water = u.garments.length > 0 && !u.buy ? waterAnswer(tc, u.probe, product ? [product] : refs.typed) : null
+  if (water) return done({ ...water, intent: 'product' })
   if (product && !searching) {
     const t = q.topics
     const has = (x: Topic) => t.includes(x)
     let answer: Answer
-    if (has('size_advice')) answer = sizeAdviceAnswer(tc, product, input.text)
+    if (has('size_advice')) answer = sizeAdviceAnswer(tc, product, measurementText(input.text))
     else if (has('compare') && candidates.length >= 2) answer = compareAnswer(tc, candidates.includes(product) ? candidates : [product, ...candidates])
     else if (has('other_color')) answer = colorsAnswer(tc, product, q, focus, now, true)
     else if (has('colors') && q.colors.length === 0) answer = colorsAnswer(tc, product, q, focus, now)
@@ -405,11 +436,11 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
     return done({ ...listAnswer(tc, ambiguous, tx('Аль барааны талаар асууж байна вэ?', 'Which product do you mean?')), intent: 'clarify', events: ['clarify'] })
   }
   if (q.topics.includes('compare') && candidates.length >= 2) return done({ ...compareAnswer(tc, candidates), intent: 'product' })
-  if (q.topics.includes('size_advice')) return done({ ...sizeAdviceAnswer(tc, focusProduct, input.text), intent: 'product' })
+  if (q.topics.includes('size_advice')) return done({ ...sizeAdviceAnswer(tc, focusProduct, measurementText(input.text)), intent: 'product' })
 
   // ── 6. Search / browse ──
   const filtersGiven = u.garments.length > 0 || u.maxPrice !== null || u.minPrice !== null || u.colors.length > 0 || u.sizes.length > 0 || u.tags.length > 0 || u.audience !== null || u.cheapest || u.priciest
-  if (filtersGiven && (searching || u.topics.includes('stock') || u.topics.includes('recommend') || !asksAboutProduct || u.garments.length > 0)) {
+  if (filtersGiven && (searching || u.topics.includes('stock') || u.topics.includes('recommend') || !asksAboutProduct || u.garments.length > 0 || u.sizes.length > 0)) {
     const result = search(tc, u, refs.typed, refs.named)
     if (result) return done({ ...result, intent: 'search' })
   }
@@ -476,6 +507,9 @@ async function aiAnswer(input: TurnInput, focus: Focus | null): Promise<{ answer
 function search(tc: ToolContext, u: Understood, typed: CatalogProduct[], named: CatalogProduct[]): Answer | null {
   const en = tc.lang === 'en'
   const tx = <T,>(mn: T, enText: T): T => (en ? enText : mn)
+  // A kind of garment the shop does not carry ("даашинз"): never list everything under that name —
+  // the not-in-catalogue answer says so instead.
+  if (u.garments.length > 0 && typed.length === 0 && named.length <= 1) return null
   let pool = typed.length ? typed : named.length > 1 ? named : tc.catalog
   const notes: string[] = []
   if (u.maxPrice !== null) pool = pool.filter((p) => p.minPrice <= u.maxPrice!)
@@ -511,7 +545,7 @@ function search(tc: ToolContext, u: Understood, typed: CatalogProduct[], named: 
         u.colors.length ? `${[...hues].map((h) => HUE_LABELS[h]).join('/')} өнгөтэй` : '',
         u.sizes.length ? `${u.sizes.map(sizeLabel).join('/')} хэмжээтэй бэлэн` : '',
         u.audience === 'women' ? 'эмэгтэй' : u.audience === 'men' ? 'эрэгтэй' : '',
-        tags.length && !notes.length ? `${tags.map((t) => TAG_LABELS[t].toLowerCase()).join(', ')} тохирох` : '',
+        tags.length && !notes.length ? tagWords(tags) : '',
         type || 'бараа',
       ].filter(Boolean)
   const limit = en
@@ -521,17 +555,24 @@ function search(tc: ToolContext, u: Understood, typed: CatalogProduct[], named: 
   if (pool.length === 0) {
     const base = typed.length ? typed : tc.catalog
     const cheapest = [...base].sort((a, b) => a.minPrice - b.minPrice)[0]
+    const sizes = u.sizes.length ? sizesOf(base) : []
     return {
       text: en
-        ? `Sorry, I could not find ${described} right now.${cheapest && u.maxPrice !== null ? ` The cheapest is ${link(cheapest)} — ${money(cheapest.minPrice)}.` : ''} Would you like to change the filter?`
-        : `Уучлаарай, ${described} одоогоор олдсонгүй.${cheapest && u.maxPrice !== null ? ` Хамгийн хямд нь ${link(cheapest)} — ${money(cheapest.minPrice)}.` : ''} Шүүлтүүрээ өөрчлөөд асуух уу?`,
+        ? `Sorry, I could not find ${described} right now.${cheapest && u.maxPrice !== null ? ` The cheapest is ${link(cheapest)} — ${money(cheapest.minPrice)}.` : ''} ${sizes.length ? `Sizes we have: ${sizes.join(', ')}.` : 'Would you like to change the filter?'}`
+        : `Уучлаарай, ${described} одоогоор олдсонгүй.${cheapest && u.maxPrice !== null ? ` Хамгийн хямд нь ${link(cheapest)} — ${money(cheapest.minPrice)}.` : ''} ${sizes.length ? `Байгаа хэмжээ: ${sizes.join(', ')}.` : 'Өөр өнгө, үнэ, төрлөөр асуугаад үзээрэй.'}`,
       productIds: cheapest && u.maxPrice !== null ? [cheapest.id] : [],
       actions: [{ type: 'link', href: '/shop', label: tx('Бүх бараа', 'All products') }],
       suggestions: [tx('Ямар бараа байна?', 'What do you sell?')],
       events: ['search', 'not_in_catalogue'],
     }
   }
-  if (u.cheapest || u.priciest) pool = [...pool].sort((a, b) => (u.cheapest ? a.minPrice - b.minPrice : b.minPrice - a.minPrice))
+  if (u.cheapest || u.priciest) {
+    pool = [...pool].sort((a, b) => {
+      // Test prices tie often; the normal price then decides.
+      const dir = u.cheapest ? 1 : -1
+      return dir * (a.minPrice - b.minPrice || (a.normalPrice ?? a.minPrice) - (b.normalPrice ?? b.minPrice))
+    })
+  }
   const heading = u.cheapest
     ? tx(`Хамгийн хямд нь: ${link(pool[0])} — **${money(pool[0].minPrice)}**.`, `The cheapest is ${link(pool[0])} — **${money(pool[0].minPrice)}**.`)
     : u.priciest

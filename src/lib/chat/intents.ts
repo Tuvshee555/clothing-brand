@@ -43,7 +43,7 @@ export function isFrustrated(text: string): boolean {
 export const BUY_INTENT =
   /(?:^|[^\p{L}])(?:авъя|авья|авая|авмаар|авна|авч\s+болох|авах\s+(?:гэсэн|хүсэлтэй|боломж|гэж)|худалдаж\s+ав|худалдан\s+ав|захиалъя|захиалья|захиаля|захиалмаар|захиална|захиалах\s+(?:гэсэн|гэж|хүсэлтэй|болох\s+уу|боломжтой\s+юу)|захиалж\s+болох|захиалга\s+(?:өгье|өгъе|өгмөөр|өгнө|хийе|хийье|хиймээр|хийх\s+гэсэн|үүсгэ)|нэгийг\s+ав|\bbuy\b|\bpurchase\b|order\s+(?:it|one|this|that|now|the|a\b|two|2|3)|i(?:'ll|\s+will|\s+want\s+to|\s+would\s+like\s+to|'d\s+like\s+to)\s+(?:buy|order|take|get)|i'?ll\s+take\b|want\s+to\s+(?:buy|order)|place\s+(?:an?\s+)?order|take\s+(?:it|one|this))(?=$|[^\p{L}])/iu
 /** Asking whether an order can be collected in person is never a purchase. */
-export const PICKUP_QUESTION = /(?:очиж|ирж|өөрөө)\s+(?:\p{L}+\s+)?ав(?:ч|ах|на|ъя)|(?:ochij|irj|uuruu)\s+av|pick\s*-?\s*(?:\p{L}+\s+){0,2}up|collect\s+(?:it|in\s+person)/iu
+export const PICKUP_QUESTION = /(?:очиж|очоод|ирж|ирээд|өөрөө)\s+(?:\p{L}+\s+)?ав(?:ч|ах|на|ъя)|(?:ochij|irj|uuruu)\s+av|pick\s*-?\s*(?:\p{L}+\s+){0,2}up|collect\s+(?:it|in\s+person)/iu
 /** Continue the order inside the chat instead of the cart. */
 export const CHAT_ORDER_HERE =
   /(?:энд\s+захиал|энд\s+авъя|энд\s+үүсг|чатаар\s+(?:захиал|авъя|үүсг|өг)|энд\s+бичээд|энд\s+хийе|here\s+in\s+(?:the\s+)?chat|order\s+here|in\s+(?:the\s+)?chat|via\s+chat|through\s+chat)/iu

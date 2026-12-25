@@ -14,6 +14,7 @@ import {
   type CatalogProduct,
   type ColorFamily,
 } from '@/lib/catalog-filter'
+import { plainWords } from '@/lib/test-shop'
 import { parseAssistantSettings, type AssistantSettings } from '@/lib/assistant/settings'
 import type { Lang } from '@/lib/chat/lang'
 import type { Policies, PolicyKey, SizeGuide, StoreInfo } from '@/lib/settings'
@@ -75,7 +76,7 @@ export async function buildToolContext(db: Database): Promise<ToolContext> {
     categories,
     details: new Map(details.map((d) => [d.id, { description: d.description, care: d.care }])),
     sizeGuide: withShoeChart((sizeGuide as SizeGuide | undefined) ?? DEFAULT_SIZE_GUIDE),
-    faqs,
+    faqs: faqs.map((f) => ({ ...f, answer: plainWords(f.answer) })),
     settings,
   }
 }
@@ -254,7 +255,7 @@ const POLICY_KEYS: PolicyKey[] = ['delivery', 'returns', 'exchange', 'ordering',
 export function getPolicy(tc: ToolContext, topic: string) {
   const key = (POLICY_KEYS.includes(topic as PolicyKey) ? topic : topic === 'change_order' ? 'ordering' : null) as PolicyKey | null
   const shipping = tc.shipping.map((s) => ({ name: s.name, fee: s.fee, freeFrom: s.freeThreshold, eta: s.eta, description: s.description }))
-  if (topic === 'contact') return { topic, contactEmail: tc.info.contactEmail, hours: tc.info.contactHours, note: 'Демо дэлгүүр: бодит утас, хаяг байхгүй.' }
+  if (topic === 'contact') return { topic, contactEmail: tc.info.contactEmail, hours: tc.info.contactHours, note: 'Жишээ дэлгүүр: бодит утас, хаяг байхгүй.' }
   if (!key) return { topic, error: 'unknown topic' }
   const policy = tc.policies[key]
   return { topic: key, title: policy.title, text: policy.body, ...(key === 'delivery' ? { shippingMethods: shipping } : {}) }

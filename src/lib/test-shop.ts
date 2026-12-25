@@ -40,3 +40,13 @@ const TOP_TEST_PRICE = 500
 export function testPriceFor(normalPrice: number): number {
   return TEST_PRICE_BANDS.find(([below]) => normalPrice < below)?.[1] ?? TOP_TEST_PRICE
 }
+
+/** Texts stored before the shop became a test shop, in words a buyer knows ("жишээ", never "демо"). */
+export function plainWords(text: string): string {
+  return text
+    .replace(/ ?\((?:портфолио )?демо\)/giu, '')
+    .replace(/Демо тайлбар: энэ нь жишээ нөхцөл бөгөөд бодит худалдаа хийгдэхгүй\./gu, 'Жишээ дэлгүүр тул бараа үнэхээр хүргэгдэхгүй.')
+    .replace(/Демо тайлбар: энэ бол портфолио демо\./gu, 'Энэ бол жишээ дэлгүүр.')
+    .replace(/Демо тайлбар: /gu, 'Жишээ дэлгүүр: ')
+    .replace(/Демо захиалгууд/gu, 'Таны захиалгууд')
+}
