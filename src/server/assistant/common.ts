@@ -5,10 +5,11 @@
 import { TAG_LABELS } from '@/lib/catalog'
 import type { CatalogProduct } from '@/lib/catalog-filter'
 import { link, money, type Answer } from './answers'
+import { plainAnswer } from './plain'
 import type { ToolContext } from './tools'
 
 const BARGAIN =
-  /(?:буул(?:га|гуул)|үнэ\S*\s+(?:\S+\s+)?буу(?:х|на|ж|р)|(?:^|\s)хямд(?:руул|рал|арна|арч|рах)|купон|промо\s*код|\bbuulg|\bbuuh\s+uu|\bhyamdr|\bdiscount|\bcoupon|\bcheaper\b)/iu
+  /(?:хөнгөл(?:ө|т)|hungul|hongol(?:olt|ult)|буул(?:га|гуул)|үнэ\S*\s+(?:\S+\s+)?буу(?:х|на|ж|р)|(?:^|\s)хямд(?:руул|рал|арна|арч|рах)|купон|промо\s*код|\bbuulg|\bbuuh\s+uu|\bhyamdr|\bdiscount|\bcoupon|\bcheaper\b)/iu
 const TRANSFER = /(?:(?:^|\s)данс(?:\s|$|ны|аар|аа|руу|ан|\?)|шилжүүл(?:ж|ье|эх|ээд|ий)|(?:^|\s)dans(?:aar|aa|nii|iin|ny|ruu)?(?=\s|$|\?)|shiljuul|bank\s+(?:transfer|account))/iu
 const RECEIPT = /(?:баримт|barimt|нөат|\bnuat\b|\bvat\b)/iu
 const JOB = /(?:ажлын\s+байр|ажилд\s+(?:байр|хүн\s+ав|ав|ор(?:ох|мо|ъё|ж|но))|(?:худалдагч|ажилтан|ажилчин)\s+(?:ав|хайж)|анкет|hudaldagch\s+av|ajiltan\s+av|\bvacanc|\bhiring\b|\bjob\b)/iu
@@ -24,6 +25,8 @@ export function commonAnswer(tc: ToolContext, probe: string): Answer | null {
     suggestions: suggestions ?? (en ? ['How do I order?', 'What do you sell?'] : ['Яаж захиалах вэ?', 'Ямар бараа байна?']),
     events: [`common:${topic}`],
   })
+  const plain = plainAnswer(tc, probe, sizesOf)
+  if (plain) return plain
   if (JOB.test(probe)) {
     return answer(
       'job',

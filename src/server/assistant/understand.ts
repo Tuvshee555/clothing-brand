@@ -107,7 +107,7 @@ const T = {
   sizes: /(?:ямар\s+(?:размер|хэмжээ)|(?:размер|хэмжээ)\S*\s+(?:ямар|байдаг|бий)|хэдэн\s+(?:размер|хэмжээ)|what\s+sizes?|sizes?\s+(?:do|does|are))/iu,
   otherSize: /(?:өөр\s+(?:размер|хэмжээ)|other\s+sizes?|another\s+size)/iu,
   material: /(?:материал|даавуу|юугаар\s+хийсэн|юунаас\s+хийсэн|найрлага|хийц|fabric|material|made\s+of)/iu,
-  care: /(?:угаа|арчилгаа|индүүд|хими\s*цэвэр|хатаа|wash|\bcare\b|iron|dry\s*clean)/iu,
+  care: /(?:угаа|агших|агшдаг|ugaa|agsh|арчилгаа|индүүд|хими\s*цэвэр|хатаа|wash|\bcare\b|iron|dry\s*clean)/iu,
   fit: /(?:хэлбэр|зүсэлт|уналттай|томдо|жижигдэ|бариу|(?:том|жижиг|сул)\s+(?:юу|уу|байна\s+уу|байдаг)|\bfit\b|runs?\s+(?:small|large|big))/iu,
   sizeAdvice: /(?:аль\s+(?:размер|хэмжээ)|ямар\s+(?:размер|хэмжээ)\s+(?:авах|тохирох|өмсөх|таарах|сонгох)|(?:размер|хэмжээ)\S*\s+(?:сонго|зөвлө|тохир|таар)|\d{3}\s*см|\d{2,3}\s*кг|өндөр\s*\d|жин\s*\d|which\s+size|what\s+size\s+should)/iu,
   description: /(?:тухай|талаар|дэлгэрэнгүй|ямар\s+бараа\s+вэ|tell\s+me\s+about|details?\b)/iu,
@@ -149,7 +149,8 @@ const TAG_PATTERNS: [string, RegExp][] = [
 ]
 
 export function understand(raw: string): Understood {
-  const text = raw.slice(0, 600)
+  // "-35 хүйтэнд": a temperature, never a size.
+  const text = raw.slice(0, 600).replace(/(^|\s)-\s?\d{2}(?=\s|°|$)/gu, '$1')
   const norm = normShopper(text)
   const probe = norm === text.toLowerCase() ? text : `${text}\n${norm}`
   // "200k-aas doosh": Latin case endings after amounts.
@@ -250,7 +251,7 @@ function nameTokens(p: CatalogProduct): string[] {
 }
 
 /** An everyday word one letter away from a word in our names: "дулаан" (warm) is not «Улаан», "эрэгтэй" is not «Эмэгтэй», a jacket («хүрэм») is not brown («хүрэн»). */
-const NOT_A_TYPO = new Set(['дулаан', 'улаан', 'эрэгтэй', 'эмэгтэй', 'хүрэм', 'хүрэн'])
+const NOT_A_TYPO = new Set(['дулаан', 'улаан', 'эрэгтэй', 'эмэгтэй', 'хүрэм', 'хүрэн', 'зөөлөн', 'зоолон', 'зотон'])
 
 function tokenMatch(messageToken: string, nameToken: string): boolean {
   if (messageToken === nameToken) return true
@@ -266,7 +267,9 @@ function phoneticMatch(messageToken: string, nameToken: string): boolean {
   return a.length >= 3 && b.length >= 3 && (a === b || (b.length >= 4 && phoneticTokenMatches(a, b) && a[0] === b[0]))
 }
 
-const matches = (m: string, t: string) => tokenMatch(m, t) || (/[a-z]/.test(m) && !/[a-z]/.test(t) && phoneticMatch(m, t))
+/** «Зөөлөн» (soft) typed in Latin is not the skate shoe «Зотон». */
+const EVERYDAY_LATIN = /^(?:zoolon|zuulun|zoolun|zuulon)$/iu
+const matches = (m: string, t: string) => !EVERYDAY_LATIN.test(m) && (tokenMatch(m, t) || (/[a-z]/.test(m) && !/[a-z]/.test(t) && phoneticMatch(m, t)))
 
 export interface ProductRefs {
   /** Products the message names, best first. One product = a clear reference; several = ask which. */

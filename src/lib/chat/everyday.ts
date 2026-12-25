@@ -8,16 +8,16 @@ export const PLAIN_CHEAP = /(?:^|\s)(?:хямд|хямдхан|hyamd|hyamdhan|б
 const PLACES_MN = 'архангай|баян-?\\s?өлгий|баянхонгор|булган|говь-?\\s?алтай|говьсүмбэр|дархан|дорноговь|дорнод|дундговь|завхан|орхон|өвөрхангай|өмнөговь|сэлэнгэ|төв\\s+аймаг|увс|ховд|хөвсгөл|хэнтий|эрдэнэт|чойбалсан|улаангом|даланзадгад|замын-?\\s?үүд|мөрөн|арвайхээр|сайншанд|налайх|багануур|хөдөө'
 const PLACES_LATIN = 'arhangai|bayanhongor|bulgan|govi-?\\s?altai|darhan|darkhan|dornogovi|dornod|dundgovi|zavhan|zawhan|orhon|uvurhangai|ovorhangai|umnugovi|omnogovi|umnugobi|selenge|uvs|hovd|khovd|huvsgul|hovsgol|hentii|erdenet|choibalsan|dalanzadgad|zamiin\\s?uud|hudu|hodoo|huduu'
 /** Sending to another town: "өмнөговь руу унаанд тавьж өгөх үү". */
-export const COUNTRYSIDE = new RegExp(`(?:^|\\s)(?:${PLACES_MN}|${PLACES_LATIN})\\S*\\s+(?:руу|рүү|луу|лүү|ruu|luu|хүрг|явуул|yavuul|yawuul|hurg)|унаанд\\s+(?:тавь|өг|хий)|unaand\\s+tav|шуудангаар`, 'iu')
+export const COUNTRYSIDE = new RegExp(`(?:^|\\s)(?:${PLACES_MN}|${PLACES_LATIN})\\S*\\s+(?:руу|рүү|луу|лүү|ruu|luu|хүрг|явуул|yavuul|yawuul|hurg)|унаанд\\s+(?:тавь|тави|өг|хий)|unaand\\s+tav|шуудангаар`, 'iu')
 /** "Өнөөдөр захиалвал маргааш ирэх үү?" */
-export const ARRIVES_WHEN = /(?:өнөөдөр|маргааш|нөгөөдөр|onoodor|unuudur|margaash)\s+(?:\S+\s+){0,2}?(?:ир|хүр|авч\s+болох|ireh|irne|hureh|hurne)/iu
+export const ARRIVES_WHEN = /(?:өнөөдөр|маргааш|нөгөөдөр|onoodor|unuudur|margaash)\s+(?:\S+\s+){0,2}?(?:ир|хүр|авч\s+болох|ireh|irne|hureh|hurne)|(?:амжих|амжина|амжуул|amjih|amjuul)\S*(?=\s|$|[,.?!])/iu
 /** "Захиалсан бараа ирэхгүй байна", "захиалга ямар шатандаа байна": the customer's own order. */
-export const MY_ORDER = /(?:захиалг\S*|захиалсан|zahial(?:ga|san)\S*)\s+(?:\S+\s+){0,3}?(?:ирэхгүй|ирсэнгүй|ирээгүй|шатан|шатандаа|явж\s+байгаа|irehgui|irsengui|ireegui|irehgvi|shatand)/iu
+export const MY_ORDER = /(?:бараа|захиалга)(?:маа|\s+маань|\s+минь)?\s+(?:алга|ирэхгүй|ирээгүй|ирсэнгүй)|(?:хоног|өдөр)\s+болж\s+байна|(?:захиалг\S*|захиалсан|zahial(?:ga|san)\S*)\s+(?:\S+\s+){0,3}?(?:ирэхгүй|ирсэнгүй|ирээгүй|шатан|шатандаа|явж\s+байгаа|irehgui|irsengui|ireegui|irehgvi|shatand)/iu
 /** Where the shop is, or coming to look: "хаана байдаг вэ, очиж үзэж болох уу". */
 export const WHERE_IS_SHOP = /(?:хаана\s+(?:байдаг|байрла|байршил)|(?:очиж|очоод|ирж|ирээд)\s+(?:\S+\s+)?(?:үз|өмс|ав(?:ч|ах|на))|(?:^|\s)(?:утасны\s+)?дугаар(?:аа|ыг|ыгаа)?\s+(?:өгөөч|өгнө\s+үү|хэлээч|хэд\s+вэ)|утсаар\s+(?:ярь|яри)|байршил|haana\s+(?:baidag|bdag|bairla)|ochij\s+(?:uz|oms|ums))/iu
 /** A delivered thing that is wrong: "ул нь салчихлаа", "уржээтэй байна", "ганц талдаа дуугарахгүй байна". */
 export const BROKEN_GOODS =
-  /(?:уржээтэй|урагдчих|салчих|салаад\s+(?:уна|байна)|цуурчих|хагарч|(?:ул|оёдол|товч|цахилгаан)\S*\s+(?:\S+\s+){0,3}?(?:салсан|салчих|тасар)|муу(?:хай)?\s+(?:бараа\s+)?ирсэн|(?:чинь|маань|минь|авсан|ирсэн)\s+(?:\S+\s+){0,4}?(?:дуугарахгүй|ажиллахгүй|асахгүй|цэнэглэгдэхгүй)|urjeetei|uragdchih|salchih)/iu
+  /(?:задар(?:сан|чих|даг)|(?:зургаасаа|зураг\s+дээрхээс|зурагнаас)\s+өөр|мөнгөө\s+(?:буцааж|буцаагаад)\s+(?:авъя|авья|авна|авмаар)|ийм\s+муу|арай\s+ч\s+дээ|(?:утсаа|дуудлага)\s+авахгүй|хариу\s+(?:өгөөч|өгөхгүй|өгдөггүй)|(?:цаг|өдөр)\s+хүлээ(?:лээ|сэн|ж\s+байна)|уржээтэй|урагдчих|салчих|салаад\s+(?:уна|байна)|цуурчих|хагарч|(?:ул|оёдол|товч|цахилгаан)\S*\s+(?:\S+\s+){0,3}?(?:салсан|салчих)|(?:ул|оёдол|товч)\S*\s+(?:\S+\s+){0,3}?тасар|муу(?:хай)?\s+(?:бараа\s+)?ирсэн|(?:чинь|маань|минь|авсан|ирсэн)\s+(?:\S+\s+){0,4}?(?:дуугарахгүй|ажиллахгүй|асахгүй|цэнэглэгдэхгүй)|urjeetei|uragdchih|salchih)/iu
 /** "Хөл маань 25 см", "165 см 60 кг", "бүсэлхий 72 ташаа 98": which size, in body measurements. */
 export const BODY_NUMBERS =
   /(?:\d{2,3}(?:[.,]\d)?\s*(?:см|sm|cm|кг|kg)(?=\s|$|[,.?!])|(?:бүсэлхий|ташаа|цээж|busel?hii|tashaa|tseej)\s*(?:\S+\s+)?\d{2,3})/iu

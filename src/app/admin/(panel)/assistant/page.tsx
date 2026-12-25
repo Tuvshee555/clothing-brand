@@ -79,7 +79,7 @@ export default async function AssistantOverviewPage() {
         <Stat label="Хариулж чадаагүй (7 хоног)" value={summary.unanswered} tone={summary.unanswered ? 'warning' : undefined} hint={`Каталогт байхгүй: ${summary.notInCatalogue}`} />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card title="Ажилтан хүлээж буй яриа" actions={<Link href="/admin/assistant/handover" className="text-[14.5px] text-stone-600 hover:text-ink">Бүгд →</Link>} padded={false}>
           {handovers.length === 0 ? (
             <p className="px-5 py-6 text-[15px] text-stone-600">Одоогоор хүлээгдэж буй хүсэлт алга.</p>

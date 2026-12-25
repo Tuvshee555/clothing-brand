@@ -381,6 +381,11 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
   // ── 5. Product answers ──
   // There is no children's line: "хүүхдийн гутал" is not in the catalogue, though a product is
   // named "…гутал". Say so instead of offering the adult one.
+  // «Хэд вэ?» right after a list, naming nothing: the prices of that list.
+  const listed = state.candidates?.productIds.flatMap((id) => tc.catalog.find((p) => p.id === id) ?? []) ?? []
+  if (listed.length > 1 && !product && !ambiguous.length && !refs.typed.length && !searching && u.topics.length === 1 && u.topics[0] === 'price' && u.norm.split(' ').length <= 4) {
+    return done({ ...listAnswer(tc, listed, tx('Дээрх бараануудын үнэ:', 'The prices of the ones above:')), intent: 'search' })
+  }
   if (u.kids) return done({ ...fallbackAnswer(tc, u, focusProduct, state), intent: 'fallback' })
   const withPolicy = (a: Answer): Answer => (u.policy && u.policy !== 'size_guide' ? { ...a, text: `${a.text}\n\n${policyAnswer(tc, u.policy).text}` } : a)
   const water = u.garments.length > 0 && !u.buy ? waterAnswer(tc, u.probe, product ? [product] : refs.typed) : null
@@ -515,6 +520,8 @@ function search(tc: ToolContext, u: Understood, typed: CatalogProduct[], named: 
   if (u.maxPrice !== null) pool = pool.filter((p) => p.minPrice <= u.maxPrice!)
   if (u.minPrice !== null) pool = pool.filter((p) => p.maxPrice >= u.minPrice!)
   if (u.audience) pool = pool.filter((p) => p.audience === u.audience || p.audience === 'unisex')
+  // A grown-up's list never opens with the baby shoes.
+  if (u.audience && !u.kids && pool.some((p) => p.categorySlug !== 'kids')) pool = pool.filter((p) => p.categorySlug !== 'kids')
   const tags = u.tags.filter((t) => t in TAG_LABELS)
   if (tags.length) {
     const tagged = pool.filter((p) => tags.some((t) => p.tags.includes(t)))
@@ -555,6 +562,10 @@ function search(tc: ToolContext, u: Understood, typed: CatalogProduct[], named: 
   if (pool.length === 0) {
     const base = typed.length ? typed : tc.catalog
     const cheapest = [...base].sort((a, b) => a.minPrice - b.minPrice)[0]
+    // Only the colour is missing: the ones there are, so the next question has something to go on.
+    if (typed.length && hues.size && !u.sizes.length && u.maxPrice === null && u.minPrice === null) {
+      return { ...listAnswer(tc, typed, en ? `Sorry, no ${described} right now. What we have:` : `Уучлаарай, ${described} алга. Байгаа нь:`), events: ['search', 'not_in_catalogue'] }
+    }
     const sizes = u.sizes.length ? sizesOf(base) : []
     return {
       text: en
