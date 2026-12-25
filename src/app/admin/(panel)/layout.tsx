@@ -61,7 +61,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
           {actor.role !== 'demo' && <span className="ml-auto text-[14px] text-stone-600">{ROLE_LABELS[actor.role]}</span>}
         </header>
         {actor.role === 'demo' && (
-          <div className="flex h-11 items-center justify-between gap-x-4 whitespace-nowrap bg-ink px-4 text-[14px] text-white sm:justify-start sm:gap-x-8 sm:px-8 sm:text-[15px]">
+          <div className="flex h-11 items-center justify-between gap-x-2 whitespace-nowrap bg-ink px-4 text-[13px] tracking-[-0.02em] text-white max-sm:px-3 min-[380px]:text-[13.5px] sm:justify-start sm:tracking-normal sm:gap-x-8 sm:px-8 sm:text-[15px]">
             <span className="text-white/75">
               Жишээ админ<span className="hidden lg:inline">. Захиалгын төлөв, барааны үнийг сольж үзээрэй.</span>
             </span>

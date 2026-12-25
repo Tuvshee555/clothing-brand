@@ -140,7 +140,13 @@ async function OrderBody({ params, searchParams }: Props) {
     <div className="grid grid-cols-1 gap-8 lg:grid-flow-dense lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-x-10 lg:gap-y-10">
       <div className="lg:col-start-1">
         {awaitingQpay && <p className="text-[16px] text-stone-600">Захиалга {order.number}</p>}
-        <h1 className="display mt-1 text-[38px] sm:text-[48px]">{awaitingQpay ? 'Банкаа сонгоно уу' : `Захиалга ${order.number}`}</h1>
+        <h1 className="display mt-1 text-[38px] sm:text-[48px]">{awaitingQpay ? (
+            'Банкаа сонгоно уу'
+          ) : (
+            <>
+              Захиалга <span className="whitespace-nowrap">{order.number}</span>
+            </>
+          )}</h1>
         <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-charcoal">{orderNextStep({ status, paymentMethod, paymentStatus })}</p>
         {!awaitingQpay && status !== 'cancelled' && (
           <div className="mt-6">

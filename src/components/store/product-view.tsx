@@ -278,7 +278,7 @@ export function ProductView({
                   className={cn(
                     'relative h-11 border text-[15.5px] transition',
                     size === s ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink',
-                    out && size !== s && 'text-stone-400 line-through decoration-stone-400',
+                    out && size !== s && 'text-stone-500 line-through decoration-stone-400',
                   )}
                 >
                   {sizeLabel(s)}
