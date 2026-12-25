@@ -46,24 +46,24 @@ export async function refreshSampleDates(db: Database, now = new Date()): Promis
       const moves = JSON.stringify(orders.map((o, rank) => ({ id: o.id, s: (sampleOrderTime(rank, now).getTime() - o.placedAt.getTime()) / 1000 })))
       const v = sql`json_to_recordset(${moves}::json) as v(id uuid, s float8)`
       const moved = (column: string) => sql`least(${sql.raw(column)} + make_interval(secs => v.s), ${now.toISOString()}::timestamptz)`
-      await tx.execute(sql`update store.orders o set placed_at = ${moved('o.placed_at')}, created_at = ${moved('o.created_at')},
+      await tx.execute(sql`update ${t.orders} o set placed_at = ${moved('o.placed_at')}, created_at = ${moved('o.created_at')},
         confirmed_at = ${moved('o.confirmed_at')}, shipped_at = ${moved('o.shipped_at')}, delivered_at = ${moved('o.delivered_at')}, cancelled_at = ${moved('o.cancelled_at')}
         from ${v} where o.id = v.id`)
-      await tx.execute(sql`update store.order_events x set created_at = ${moved('x.created_at')} from ${v} where x.order_id = v.id`)
+      await tx.execute(sql`update ${t.orderEvents} x set created_at = ${moved('x.created_at')} from ${v} where x.order_id = v.id`)
       // The seed wrote every stock move at one moment; each belongs to its order's own time.
-      await tx.execute(sql`update store.inventory_transactions x set created_at = case when x.reason = 'order_cancelled' then coalesce(o.cancelled_at, o.placed_at) else o.placed_at end
-        from store.orders o where x.order_id = o.id and o.source = 'seed'`)
-      await tx.execute(sql`update store.payments x set created_at = ${moved('x.created_at')}, paid_at = ${moved('x.paid_at')} from ${v} where x.order_id = v.id`)
+      await tx.execute(sql`update ${t.inventoryTransactions} x set created_at = case when x.reason = 'order_cancelled' then coalesce(o.cancelled_at, o.placed_at) else o.placed_at end
+        from ${t.orders} o where x.order_id = o.id and o.source = 'seed'`)
+      await tx.execute(sql`update ${t.payments} x set created_at = ${moved('x.created_at')}, paid_at = ${moved('x.paid_at')} from ${v} where x.order_id = v.id`)
     }
 
     // The sample chats keep their distances; the newest was three hours ago.
     const [newest] = await tx.select({ at: t.chatConversations.lastMessageAt }).from(t.chatConversations).where(eq(t.chatConversations.channel, 'sample')).orderBy(desc(t.chatConversations.lastMessageAt)).limit(1)
     if (newest) {
       const by = sql`make_interval(secs => ${(now.getTime() - 3 * 3_600_000 - newest.at.getTime()) / 1000}::float8)`
-      const samples = sql`(select id from store.chat_conversations where channel = 'sample')`
-      await tx.execute(sql`update store.chat_messages set created_at = created_at + ${by} where conversation_id in ${samples}`)
-      await tx.execute(sql`update store.chat_handovers set created_at = created_at + ${by}, resolved_at = resolved_at + ${by} where conversation_id in ${samples}`)
-      await tx.execute(sql`update store.chat_conversations set created_at = created_at + ${by}, last_message_at = last_message_at + ${by},
+      const samples = sql`(select id from ${t.chatConversations} where channel = 'sample')`
+      await tx.execute(sql`update ${t.chatMessages} set created_at = created_at + ${by} where conversation_id in ${samples}`)
+      await tx.execute(sql`update ${t.chatHandovers} set created_at = created_at + ${by}, resolved_at = resolved_at + ${by} where conversation_id in ${samples}`)
+      await tx.execute(sql`update ${t.chatConversations} set created_at = created_at + ${by}, last_message_at = last_message_at + ${by},
         handoff_at = handoff_at + ${by}, last_human_at = last_human_at + ${by}, bot_released_at = bot_released_at + ${by} where channel = 'sample'`)
     }
     const value = { at: now.toISOString() }
