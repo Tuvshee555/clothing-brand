@@ -21,6 +21,11 @@ function customerScope(actor: Actor): SQL | undefined {
   return or(isNull(t.customers.visitorId), actor.visitorKey ? eq(t.customers.visitorId, actor.visitorKey) : sql`false`)
 }
 
+/** Stock moves name the order they came from; for the demo another visitor's order stays unnamed. */
+function hideOrder<T extends { actorLabel: string | null; orderVisible: boolean }>(move: T): T {
+  return !move.orderVisible ? { ...move, actorLabel: 'Захиалга', orderNumber: null, orderId: null, note: null } : move
+}
+
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`)
 
 // ---------------------------------------------------------------------------
@@ -134,7 +139,7 @@ export async function getDashboard(actor: Actor) {
     .orderBy(desc(t.orderEvents.createdAt))
     .limit(8)
 
-  const stockMoves = await db
+  const moves = await db
     .select({
       id: t.inventoryTransactions.id,
       delta: t.inventoryTransactions.delta,
@@ -144,14 +149,17 @@ export async function getDashboard(actor: Actor) {
       productName: t.products.name,
       size: t.productVariants.size,
       colorName: t.productColors.name,
+      orderVisible: scope ? sql<boolean>`(${t.orders.id} is null or coalesce(${scope}, false))` : sql<boolean>`true`,
     })
     .from(t.inventoryTransactions)
+    .leftJoin(t.orders, eq(t.orders.id, t.inventoryTransactions.orderId))
     .innerJoin(t.productVariants, eq(t.productVariants.id, t.inventoryTransactions.variantId))
     .innerJoin(t.products, eq(t.products.id, t.productVariants.productId))
     .innerJoin(t.productColors, eq(t.productColors.id, t.productVariants.colorId))
     .where(ne(t.inventoryTransactions.reason, 'initial'))
     .orderBy(desc(t.inventoryTransactions.createdAt))
     .limit(6)
+  const stockMoves = moves.map(hideOrder)
 
   const today = await db.execute<{ day: string }>(sql`select to_char((now() at time zone 'Asia/Ulaanbaatar')::date, 'YYYY-MM-DD') as day`)
 
@@ -367,7 +375,7 @@ export async function listInventory(f: { q?: string; filter?: string }) {
 
 export async function listInventoryHistory(actor: Actor, f: { variantId?: string; limit?: number }) {
   const scope = orderScope(actor)
-  return db
+  const rows = await db
     .select({
       id: t.inventoryTransactions.id,
       delta: t.inventoryTransactions.delta,
@@ -382,7 +390,7 @@ export async function listInventoryHistory(actor: Actor, f: { variantId?: string
       colorName: t.productColors.name,
       orderId: t.orders.id,
       orderNumber: t.orders.number,
-      orderVisible: scope ? sql<boolean>`${scope}` : sql<boolean>`true`,
+      orderVisible: scope ? sql<boolean>`(${t.orders.id} is null or coalesce(${scope}, false))` : sql<boolean>`true`,
     })
     .from(t.inventoryTransactions)
     .innerJoin(t.productVariants, eq(t.productVariants.id, t.inventoryTransactions.variantId))
@@ -392,6 +400,7 @@ export async function listInventoryHistory(actor: Actor, f: { variantId?: string
     .where(f.variantId ? eq(t.inventoryTransactions.variantId, f.variantId) : undefined)
     .orderBy(desc(t.inventoryTransactions.createdAt))
     .limit(f.limit ?? 50)
+  return rows.map(hideOrder)
 }
 
 // ---------------------------------------------------------------------------
