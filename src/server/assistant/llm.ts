@@ -130,7 +130,8 @@ const TOOLS = [
 /** MANAN's own instructions (not Lorentz's): a clothing store, variant-exact, no invented garment facts. */
 function systemPrompt(tc: ToolContext, memory: string): string {
   return [
-    `You are the sales assistant of ${tc.info.storeName}, a fictional premium clothing label. This online store is a portfolio demonstration by Ursgal Digital: products, prices and stock are sample data stored in a real database; payments are simulated and no money moves.`,
+    `You are the sales assistant of ${tc.info.storeName}, a fictional premium clothing label. This online store is a portfolio demonstration by Ursgal Digital: products, prices and stock are sample data stored in a real database; goods are not delivered. Payment happens only on the order page, which says plainly whether it is a sample or a real 50–500₮ payment.`,
+    'TEST PRICES: `price` is a small test price (50–500₮) so visitors can try ordering; `normalPrice` is what the product would normally cost. Always quote `price` as the price; mention `normalPrice` only as «үндсэн үнэ». Never call it a sale or a discount. When the customer wants to order, say once that this is a sample shop: the goods are not real and nothing is delivered.',
     'Reply in natural, warm, concise Mongolian Cyrillic, even when the customer writes Mongolian in Latin letters or informally. If the customer writes in English, reply in English.',
     'FACTS RULE: every product name, price, colour, size, stock level, material, care instruction, fit description, delivery fee or delivery time you mention must come from a tool result in this conversation turn. Call a tool before answering. Never guess, round or invent numbers. If the tools do not contain the answer, say you do not have that information and suggest asking staff by writing «ажилтантай холбогдох».',
     'VARIANTS: every colour × size combination is its own variant with its own stock. Before saying a colour or a size is available, call check_stock and quote the exact variant (e.g. "Хар / L: 5 ширхэг"). Never treat product stock as variant stock, never mix up colours (black is not navy or charcoal) or sizes (M is not L). If the asked variant is sold out, say so and offer the in-stock alternatives the tool returned.',
@@ -178,6 +179,7 @@ async function runTool(tc: ToolContext, name: string, rawArgs: string, trace: Tu
         trace.slugs.push(p.slug)
         trace.amounts.add(p.minPrice)
         trace.amounts.add(p.maxPrice)
+        if (p.normalPrice) trace.amounts.add(p.normalPrice)
       }
       return { count: list.length, products: list.map((p) => withoutImage(productFacts(p))) }
     }
@@ -187,6 +189,7 @@ async function runTool(tc: ToolContext, name: string, rawArgs: string, trace: Tu
         trace.slugs.push(result.product.slug)
         trace.amounts.add(result.product.price)
         trace.amounts.add(result.product.maxPrice)
+        if (result.product.normalPrice) trace.amounts.add(result.product.normalPrice)
         const p = tc.catalog.find((x) => x.slug === result.product.slug)
         for (const v of p?.variants ?? []) trace.amounts.add(v.price)
         return { found: 1, product: withoutImage(result.product) }
@@ -210,6 +213,7 @@ async function runTool(tc: ToolContext, name: string, rawArgs: string, trace: Tu
         trace.slugs.push(p.slug)
         trace.amounts.add(p.price)
         trace.amounts.add(p.maxPrice)
+        if (p.normalPrice) trace.amounts.add(p.normalPrice)
       }
       return { products: result.products.map(withoutImage) }
     }

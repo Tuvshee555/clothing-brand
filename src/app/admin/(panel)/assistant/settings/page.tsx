@@ -15,14 +15,14 @@ export default async function AssistantSettingsPage() {
   return (
     <>
       <PageHeader title="Чатботын тохиргоо" description="Туслах хэрхэн ажиллахыг энгийн үгээр тохируулна. Өөрчлөлт дараагийн мессежээс хэрэгжинэ." />
-      {readOnly && <Notice>Демо горимд тохиргоог зөвхөн харна.</Notice>}
+      {readOnly && <Notice>Жишээ админд тохиргоог зөвхөн харна.</Notice>}
       <Card className="mb-4">
-        <div className="flex flex-wrap items-center gap-3 text-[13px]">
+        <div className="flex flex-wrap items-center gap-3 text-[15px]">
           <ModeBadge mode={status.mode} />
           <span>{status.reason}</span>
           {updatedAt && <span className="text-stone-500">· Сүүлд өөрчилсөн {dateTime.format(updatedAt)}</span>}
         </div>
-        <p className="mt-2 text-[12px] text-stone-500">
+        <p className="mt-2 text-[14px] text-stone-500">
           AI холболт: {status.configured ? 'холбогдсон' : 'холбогдоогүй'}. Холболтын нууц түлхүүрийг Ursgal Digital серверт хадгалдаг — энд харагдахгүй.
         </p>
       </Card>

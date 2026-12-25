@@ -11,7 +11,7 @@ export const BRAND = {
   tagline: 'Өөрийн хэв маягийг бүтээ.',
   /** One-line positioning used in metadata. */
   description:
-    'MANAN — Улаанбаатарын хотын хэмнэлд зориулсан, чимээгүй тансаг өдөр тутмын хувцасны зохиомол брэнд. Ursgal Digital-ын портфолио демо.',
+    'MANAN — Улаанбаатарын хотын хэмнэлд зориулсан, чимээгүй тансаг өдөр тутмын хувцасны зохиомол брэнд. Ursgal Digital-ын хийсэн жишээ дэлгүүр.',
   /** `.example` is a reserved domain (RFC 2606), so this can never reach a real inbox. */
   email: 'hello@manan.example',
   /** The demo brand's own Pages (the shopping assistant answers there too). */
@@ -30,4 +30,4 @@ export const BRAND = {
 
 /** Shown wherever a visitor could mistake the demo for a real shop. */
 export const DEMO_NOTICE =
-  'Энэ бол Ursgal Digital-ын хийсэн жишээ сайт. Брэнд, бүтээгдэхүүн, үнэ, үлдэгдэл бүгд зохиомол, бодит захиалга, төлбөр авахгүй.'
+  'Энэ бол Ursgal Digital-ын хийсэн жишээ сайт. Брэнд, бараа нь зохиомол. Захиалга хүргэгдэхгүй.'

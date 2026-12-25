@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Чатбот турших' }
 const TRY_THESE = [
   'Хар hoodie L размер байгаа юу?',
   'ene tsamts hed ve',
-  '200,000₮-өөс доош ямар цамц байна?',
+  'Хамгийн хямд нь аль вэ?',
   'Шулуун жинс 30 размер бий юу?',
   'Хүргэлт хэд хоног вэ?',
   'Хар hoodie L авъя → энд захиалъя',
@@ -29,17 +29,17 @@ export default async function TryChatbotPage() {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_1fr]">
         <TestChat initial={initial} />
         <Card title="Юу туршиж болох вэ">
-          <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-[15px]">
             <ModeBadge mode={status.mode} /> <span className="text-stone-600">{status.reason}</span>
           </div>
-          <ul className="space-y-1.5 text-[13px]">
+          <ul className="space-y-1.5 text-[15px]">
             {TRY_THESE.map((q) => (
               <li key={q} className="rounded-lg bg-paper px-3 py-2">
                 {q}
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[12px] text-stone-500">Латин үсгээр, товчилж бичсэн ч ойлгоно. Үнэ, үлдэгдлийг өөрчлөөд («Үлдэгдэл» хэсэг) дахин асуувал хариулт шууд өөрчлөгдөнө.</p>
+          <p className="mt-3 text-[14px] text-stone-500">Латин үсгээр, товчилж бичсэн ч ойлгоно. Үнэ, үлдэгдлийг өөрчлөөд («Үлдэгдэл» хэсэг) дахин асуувал хариулт шууд өөрчлөгдөнө.</p>
         </Card>
       </div>
     </>

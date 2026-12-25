@@ -52,7 +52,7 @@ export function ImageManager({
             <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-bone">
               <Image src={img.url} alt={img.alt} fill sizes="160px" className="object-cover" />
             </div>
-            <figcaption className="mt-1 text-[11px] text-stone-600">{colors.find((c) => c.id === img.colorId)?.name ?? 'Бүх өнгө'}</figcaption>
+            <figcaption className="mt-1 text-[13px] text-stone-600">{colors.find((c) => c.id === img.colorId)?.name ?? 'Бүх өнгө'}</figcaption>
             {canEdit && (
               <button
                 type="button"
@@ -93,13 +93,13 @@ export function ImageManager({
             }}
           >
             <div>
-              <label className="mb-1 block text-[12px] font-medium" htmlFor="img-file">
+              <label className="mb-1 block text-[14px] font-medium" htmlFor="img-file">
                 Зураг (JPG, PNG, WebP)
               </label>
-              <input id="img-file" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="block text-[12.5px]" required />
+              <input id="img-file" ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="block text-[14.5px]" required />
             </div>
             <div>
-              <label className="mb-1 block text-[12px] font-medium" htmlFor="img-color">
+              <label className="mb-1 block text-[14px] font-medium" htmlFor="img-color">
                 Өнгө
               </label>
               <select id="img-color" className={`${ainput} w-40`} value={colorId} onChange={(e) => setColorId(e.target.value)}>
@@ -112,7 +112,7 @@ export function ImageManager({
               </select>
             </div>
             <div className="min-w-48 flex-1">
-              <label className="mb-1 block text-[12px] font-medium" htmlFor="img-alt">
+              <label className="mb-1 block text-[14px] font-medium" htmlFor="img-alt">
                 Тайлбар (alt текст)
               </label>
               <input id="img-alt" className={ainput} value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="Жишээ: Хар hoodie, урд тал" maxLength={200} />
@@ -122,10 +122,10 @@ export function ImageManager({
             </AButton>
           </form>
         ) : (
-          <p className="rounded-lg bg-paper-2 px-3 py-2 text-[12.5px] text-stone-600">Зураг хадгалах сан (Cloudinary) тохируулагдаагүй тул байршуулах боломжгүй.</p>
+          <p className="rounded-lg bg-paper-2 px-3 py-2 text-[14.5px] text-stone-600">Зураг хадгалах сан (Cloudinary) тохируулагдаагүй тул байршуулах боломжгүй.</p>
         )
       ) : (
-        <p className="rounded-lg bg-paper-2 px-3 py-2 text-[12.5px] text-stone-600">Демо горимд зураг байршуулах, устгах боломжгүй.</p>
+        <p className="rounded-lg bg-paper-2 px-3 py-2 text-[14.5px] text-stone-600">Өөрийн дэлгүүрт зургаа эндээс нэмж, устгана.</p>
       )}
       <ActionFeedback error={error} message={message} />
     </div>

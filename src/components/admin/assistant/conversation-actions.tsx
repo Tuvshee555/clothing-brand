@@ -21,7 +21,7 @@ export function ConversationActions({ conversationId, paused, canAct, lockedReas
     return () => clearInterval(timer)
   }, [paused, router])
 
-  if (!canAct) return <p className="rounded-lg bg-paper-2 px-3 py-2 text-[12.5px] text-stone-600">{lockedReason}</p>
+  if (!canAct) return <p className="rounded-lg bg-paper-2 px-3 py-2 text-[14.5px] text-stone-600">{lockedReason}</p>
 
   return (
     <div className="space-y-3">
@@ -47,7 +47,7 @@ export function ConversationActions({ conversationId, paused, canAct, lockedReas
           })
         }}
       >
-        <label htmlFor="staff-reply" className="block text-[12.5px] font-medium">
+        <label htmlFor="staff-reply" className="block text-[14.5px] font-medium">
           Ажилтны хариулт
         </label>
         <textarea id="staff-reply" className={ainput} rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Худалдан авагчид энд бичнэ. Илгээхэд яриа таны мэдэлд шилжинэ." />
@@ -71,7 +71,7 @@ export function NotesForm({ conversationId, initial, canAct }: { conversationId:
         run(() => saveNotesAction({ conversationId, notes }), 'Хадгалагдлаа.')
       }}
     >
-      <label htmlFor="conv-notes" className="block text-[12.5px] font-medium">
+      <label htmlFor="conv-notes" className="block text-[14.5px] font-medium">
         Дотоод тэмдэглэл (зөвхөн ажилтанд)
       </label>
       <textarea id="conv-notes" className={ainput} rows={3} maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} disabled={!canAct || pending} />

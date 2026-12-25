@@ -3,11 +3,12 @@
 // fresh from the catalogue, so the browser can never set a price.
 import { and, asc, eq, inArray, sql } from 'drizzle-orm'
 import { MAX_LINE_QUANTITY, sizeLabel, variantAvailability, type Availability } from '@/lib/catalog'
-import { variantPrice } from '@/lib/money'
+import { crossedOutPrice, variantPrice } from '@/lib/money'
 import { addToCartInput, updateCartInput } from '@/lib/validation/store'
 import { ServiceError } from '@/server/context'
 import type { Database } from '@/server/db/client'
 import * as t from '@/server/db/schema'
+import { getVisitorPrices } from './demo-prices'
 
 const CART_DAYS = 30
 
@@ -25,6 +26,8 @@ export interface CartLine {
   imageUrl: string | null
   imageAlt: string
   unitPrice: number
+  /** Normal price of one piece, shown crossed out beside a lower (test) price. */
+  normalPrice: number | null
   quantity: number
   lineTotal: number
   stock: number
@@ -70,6 +73,7 @@ export async function getCartView(db: Database, visitorKey: string | null): Prom
       size: t.productVariants.size,
       sku: t.productVariants.sku,
       priceOverride: t.productVariants.priceOverride,
+      variantNormalPrice: t.productVariants.normalPrice,
       stock: t.productVariants.stock,
       lowStockThreshold: t.productVariants.lowStockThreshold,
       variantActive: t.productVariants.isActive,
@@ -81,6 +85,7 @@ export async function getCartView(db: Database, visitorKey: string | null): Prom
       productName: t.products.name,
       productStatus: t.products.status,
       basePrice: t.products.basePrice,
+      normalPrice: t.products.normalPrice,
     })
     .from(t.cartItems)
     .innerJoin(t.productVariants, eq(t.productVariants.id, t.cartItems.variantId))
@@ -90,15 +95,18 @@ export async function getCartView(db: Database, visitorKey: string | null): Prom
     .orderBy(asc(t.cartItems.createdAt))
   if (rows.length === 0) return EMPTY
 
-  const images = await db
-    .select({ productId: t.productImages.productId, colorId: t.productImages.colorId, url: t.productImages.url, alt: t.productImages.alt })
-    .from(t.productImages)
-    .where(inArray(t.productImages.productId, [...new Set(rows.map((r) => r.productId))]))
-    .orderBy(asc(t.productImages.sortOrder))
+  const [images, ownPrices] = await Promise.all([
+    db
+      .select({ productId: t.productImages.productId, colorId: t.productImages.colorId, url: t.productImages.url, alt: t.productImages.alt })
+      .from(t.productImages)
+      .where(inArray(t.productImages.productId, [...new Set(rows.map((r) => r.productId))]))
+      .orderBy(asc(t.productImages.sortOrder)),
+    getVisitorPrices(db, visitorKey),
+  ])
 
   const lines: CartLine[] = rows.map((r) => {
     const image = images.find((i) => i.productId === r.productId && i.colorId === r.colorId) ?? images.find((i) => i.productId === r.productId)
-    const unitPrice = variantPrice(r.basePrice, r.priceOverride)
+    const unitPrice = ownPrices.get(r.productId) ?? variantPrice(r.basePrice, r.priceOverride)
     const isActive = r.variantActive && r.productStatus === 'active'
     const availability = variantAvailability({ stock: r.stock, lowStockThreshold: r.lowStockThreshold, isActive })
     let problem: string | null = null
@@ -119,6 +127,7 @@ export async function getCartView(db: Database, visitorKey: string | null): Prom
       imageUrl: image?.url ?? null,
       imageAlt: image?.alt ?? r.productName,
       unitPrice,
+      normalPrice: crossedOutPrice(unitPrice, r.variantNormalPrice ?? r.normalPrice),
       quantity: r.quantity,
       lineTotal: unitPrice * r.quantity,
       stock: r.stock,

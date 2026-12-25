@@ -11,7 +11,7 @@ import { ActionFeedback, FieldError, useAdminAction } from './use-admin-action'
 
 function L({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1 block text-[12.5px] font-medium">
+    <label htmlFor={htmlFor} className="mb-1 block text-[14.5px] font-medium">
       {children}
     </label>
   )
@@ -51,7 +51,7 @@ export function StoreInfoForm({ initial, readOnly }: { initial: StoreInfo; readO
         <div className="sm:col-span-2">
           <L htmlFor="s-ann">Мэдэгдлийн мөр (сайтын дээд талд)</L>
           <input id="s-ann" className={ainput} value={v.announcement} onChange={(e) => setV({ ...v, announcement: e.target.value })} maxLength={160} />
-          <label className="mt-2 flex items-center gap-2 text-[13px]">
+          <label className="mt-2 flex items-center gap-2 text-[15px]">
             <input type="checkbox" className="h-4 w-4 accent-ink" checked={v.announcementEnabled} onChange={(e) => setV({ ...v, announcementEnabled: e.target.checked })} /> Харуулах
           </label>
         </div>
@@ -143,7 +143,7 @@ export function ShippingMethodForm({
           <input id={`sm-eta-${v.id}`} className={ainput} value={v.eta} onChange={(e) => setV({ ...v, eta: e.target.value })} />
         </div>
         <div className="flex items-center gap-3 pb-2">
-          <label className="flex items-center gap-1.5 text-[12.5px]">
+          <label className="flex items-center gap-1.5 text-[14.5px]">
             <input type="checkbox" className="h-4 w-4 accent-ink" checked={v.isActive} onChange={(e) => setV({ ...v, isActive: e.target.checked })} /> Идэвхтэй
           </label>
           {!readOnly && (
@@ -234,15 +234,15 @@ export function TaxonomyForm({
         <input className={ainput} inputMode="numeric" value={v.sortOrder} onChange={(e) => setV({ ...v, sortOrder: Number(e.target.value.replace(/[^\d]/g, '')) || 0 })} aria-label="Дараалал" />
         <input className={`${ainput} sm:col-span-3`} placeholder="Тайлбар" value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} aria-label="Тайлбар" />
         <div className="flex flex-wrap items-center gap-4 sm:col-span-3">
-          <label className="flex items-center gap-1.5 text-[12.5px]">
+          <label className="flex items-center gap-1.5 text-[14.5px]">
             <input type="checkbox" className="h-4 w-4 accent-ink" checked={v.isActive} onChange={(e) => setV({ ...v, isActive: e.target.checked })} /> Идэвхтэй
           </label>
           {kind === 'collection' && (
-            <label className="flex items-center gap-1.5 text-[12.5px]">
+            <label className="flex items-center gap-1.5 text-[14.5px]">
               <input type="checkbox" className="h-4 w-4 accent-ink" checked={!!v.isFeatured} onChange={(e) => setV({ ...v, isFeatured: e.target.checked })} /> Нүүр хуудсанд онцлох
             </label>
           )}
-          {smartRule && <span className="text-[12px] text-stone-500">Автомат: {smartRule}</span>}
+          {smartRule && <span className="text-[14px] text-stone-500">Автомат: {smartRule}</span>}
           {!readOnly && (
             <AButton type="submit" size="sm" disabled={pending} className="ml-auto">
               {initial.id ? 'Хадгалах' : 'Нэмэх'}

@@ -5,7 +5,7 @@ export function SizeGuideTable({ guide, kind }: { guide: SizeGuide; kind: 'tops'
   if (!table) return null
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[320px] border-collapse text-left text-[12.5px]">
+      <table className="w-full min-w-[320px] border-collapse text-left text-[15px]">
         <thead>
           <tr className="border-b border-stone-300">
             <th scope="col" className="py-2 pr-3 font-medium">

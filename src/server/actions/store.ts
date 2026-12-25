@@ -75,7 +75,7 @@ export async function trackOrderAction(input: unknown): Promise<ActionResult<{ n
   try {
     const { number, phone } = trackOrderInput.parse(input)
     await limitBy(LIMITS.orderLookup, 'anon')
-    const found = await lookupOrder(db, number, phone, new Date())
+    const found = await lookupOrder(db, number, phone, new Date(), await readVisitorKey())
     if (!found) return { ok: false, error: 'Захиалгын дугаар эсвэл утасны дугаар таарахгүй байна. Шалгаад дахин оролдоно уу.' }
     return { ok: true, data: found }
   } catch (err) {
@@ -112,12 +112,14 @@ export async function simulatePaymentAction(number: string, token: string | null
 export async function checkPaymentAction(number: string, token: string | null): Promise<ActionResult<{ status: string }>> {
   try {
     const visitorKey = await readVisitorKey()
-    await limitBy(LIMITS.payment, visitorKey ?? 'anon')
+    await limitBy(LIMITS.paymentCheck, visitorKey ?? 'anon')
     const order = await findCustomerOrder(db, number, { token, visitorKey })
     if (!order) return { ok: false, error: 'Захиалга олдсонгүй.' }
     const status = await verifyQpayPayment({ db, actor: null, now: new Date() }, order.number)
-    refresh()
-    return { ok: true, data: { status } }
+    // The page asks every few seconds: it is redrawn only when something changed.
+    if (status === 'paid') refresh()
+    const settled = status === 'skipped' && order.paymentStatus !== 'unpaid'
+    return { ok: true, data: { status: settled ? 'paid' : status } }
   } catch (err) {
     return toFailure(err)
   }

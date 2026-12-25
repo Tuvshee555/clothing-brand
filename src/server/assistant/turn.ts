@@ -114,18 +114,18 @@ const PRODUCT_TOPICS: Topic[] = ['price', 'stock', 'colors', 'other_color', 'siz
 const HANDOFF_TEXT: Record<'customer_request' | 'complaint' | 'payment_claim', string> = {
   customer_request: 'Ойлголоо — яриаг ажилтанд шилжүүллээ. Ажилтан энэ чатаар хариулна. Нэр, утасны дугаараа үлдээвэл холбогдоход хялбар.',
   complaint: 'Уучлаарай, ийм зүйл тохиолдсонд харамсаж байна. Асуудлыг ажилтанд шилжүүллээ — захиалгын дугаар (MN-…) болон юу болсныг товч бичээрэй, ажилтан энэ чатаар хариулна.',
-  payment_claim: 'Баярлалаа. Төлбөрийг чатаар баталгаажуулах боломжгүй тул ажилтан шалгана — захиалгын дугаараа (MN-…) бичнэ үү. Энэ демо дэлгүүрт бодит мөнгө шилждэггүй, төлбөрийн төлвийг захиалгын хуудаснаас харна.',
+  payment_claim: 'Баярлалаа. Төлбөрийг чатаар баталгаажуулах боломжгүй тул ажилтан шалгана — захиалгын дугаараа (MN-…) бичнэ үү. Төлбөрийн төлвийг захиалгын хуудаснаас харна.',
 }
 const HANDOFF_TEXT_EN: typeof HANDOFF_TEXT = {
   customer_request: 'Understood — I have passed this conversation to a staff member. They will reply in this chat. Leave your name and phone number if you like, so they can reach you easily.',
   complaint: 'I am sorry about that. I have passed the problem to a staff member — please write the order number (MN-…) and briefly what happened, and they will reply in this chat.',
-  payment_claim: 'Thank you. I cannot confirm a payment in the chat, so a staff member will check it — please write your order number (MN-…). No real money moves in this demo store; the payment status is shown on the order page.',
+  payment_claim: 'Thank you. I cannot confirm a payment in the chat, so a staff member will check it — please write your order number (MN-…). The payment status is shown on the order page.',
 }
-const DEMO_HANDOFF_NOTE_EN = 'Demo: after "Demo mode sign-in" in the admin, open "AI chatbot → Hand over to staff" to take over this chat and reply yourself.'
+const DEMO_HANDOFF_NOTE_EN = 'Demo: press «Админыг үзэх» at the top of the page, then open «Ажилтанд шилжүүлэх» to take over this chat and reply yourself.'
 const ORDER_STATUS_EN: Record<OrderStatus, string> = { pending: 'Pending', confirmed: 'Confirmed', processing: 'Being prepared', shipped: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled' }
 const PAYMENT_STATUS_EN: Record<PaymentStatus, string> = { unpaid: 'Unpaid', simulated: 'Simulated payment', paid: 'Paid', refunded: 'Refunded' }
 const ENGLISH_GREETING = 'Hello! Ask me about products, colours, sizes, stock, delivery and returns — I check the shop database and answer.'
-const DEMO_HANDOFF_NOTE = 'Демо: админ самбарт «Демо горимоор нэвтрэх» дараад «AI чатбот → Ажилтанд шилжүүлэх» хэсгээс энэ яриаг өөрөө хүлээн авч хариулж үзэх боломжтой.'
+const DEMO_HANDOFF_NOTE = 'Жишээ сайт тул та өөрөө хариулаад үзэж болно: дээрх «Админыг үзэх» дараад «Ажилтанд шилжүүлэх» хэсгийг нээгээрэй.'
 
 function orderLine(o: OrderStatusView, lang: Lang = 'mn'): string {
   const en = lang === 'en'
@@ -331,8 +331,8 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
           : 'Сайн байна уу! Юугаар туслах вэ?',
       intent: 'greeting',
       suggestions: tx(
-        ['Ямар hoodie байна?', 'Хар hoodie L размер байгаа юу?', '200,000₮-өөс доош ямар цамц байна?', 'Хүргэлт хэд хоног вэ?'],
-        ['What hoodies do you have?', 'Is the black hoodie available in size L?', 'Anything under 200,000₮?', 'How many days is delivery?'],
+        ['Ямар hoodie байна?', 'Хар hoodie L размер байгаа юу?', 'Хамгийн хямд нь аль вэ?', 'Хүргэлт хэд хоног вэ?'],
+        ['What hoodies do you have?', 'Is the black hoodie available in size L?', 'Which is the cheapest?', 'How many days is delivery?'],
       ),
     })
   }

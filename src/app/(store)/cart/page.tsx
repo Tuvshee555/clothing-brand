@@ -6,6 +6,7 @@ import { buttonClass } from '@/components/ui/button'
 import { Alert, EmptyState } from '@/components/ui/feedback'
 import { cn } from '@/lib/cn'
 import { formatMoney } from '@/lib/money'
+import { SAMPLE_SHOP_LINE } from '@/lib/test-shop'
 import { db } from '@/server/db'
 import { getStoreContent } from '@/server/queries/settings'
 import { getCartView } from '@/server/services/cart'
@@ -29,21 +30,21 @@ async function CartBody() {
       <CartLines lines={cart.lines} />
       <aside className="h-fit border border-stone-200 bg-white p-6 lg:sticky lg:top-24">
         <h2 className="eyebrow mb-5">Захиалгын дүн</h2>
-        <div className="flex justify-between text-[14px]">
+        <div className="flex justify-between text-[16px]">
           <span>Бараа ({cart.itemCount})</span>
           <span className="tabular">{formatMoney(cart.subtotal)}</span>
         </div>
-        <div className="mt-2 flex justify-between text-[14px] text-stone-600">
+        <div className="mt-2 flex justify-between text-[16px] text-stone-600">
           <span>Хүргэлт</span>
-          <span>Дараагийн алхамд</span>
+          <span>{content.shipping.every((s) => s.fee === 0) ? 'Үнэгүй' : 'Дараагийн алхамд'}</span>
         </div>
         {remaining !== null && (
-          <p className="mt-4 bg-paper-2 px-3 py-2 text-[12.5px]">
+          <p className="mt-4 bg-paper-2 px-3 py-2 text-[15px]">
             {remaining > 0 ? `Улаанбаатарт үнэгүй хүргэлт хүртэл ${formatMoney(remaining)} дутуу.` : 'Улаанбаатарт энгийн хүргэлт үнэгүй.'}
           </p>
         )}
         <div className="mt-5 flex items-baseline justify-between border-t border-stone-200 pt-4">
-          <span className="text-[14px]">Дүн</span>
+          <span className="text-[16px]">Дүн</span>
           <span className="tabular text-xl">{formatMoney(cart.subtotal)}</span>
         </div>
         {cart.hasProblems && (
@@ -58,9 +59,7 @@ async function CartBody() {
         >
           Захиалах
         </Link>
-        <p className="mt-4 text-[11.5px] leading-relaxed text-stone-500">
-          Үнэ, үлдэгдлийг захиалга үүсгэх мөчид сервер дахин шалгаж, нийт дүнг тооцоолно.
-        </p>
+        <p className="mt-4 text-[16.5px] leading-relaxed text-stone-600">{SAMPLE_SHOP_LINE}</p>
       </aside>
     </div>
   )

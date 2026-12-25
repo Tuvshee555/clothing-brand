@@ -56,7 +56,7 @@ export function optionalText(max: number) {
 export const price = z
   .number({ error: 'Үнэ оруулна уу.' })
   .int({ error: 'Бүхэл тоо оруулна уу.' })
-  .min(1_000, { error: 'Үнэ хамгийн багадаа 1,000₮ байна.' })
+  .min(10, { error: 'Үнэ хамгийн багадаа 10₮ байна.' })
   .max(50_000_000, { error: 'Үнэ хэт өндөр байна.' })
 
 /** Reads a FormData field as a trimmed string ('' when missing). */

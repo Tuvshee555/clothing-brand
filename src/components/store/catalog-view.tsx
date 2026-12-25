@@ -32,19 +32,19 @@ export async function CatalogView({ preset, params }: { preset: CatalogPreset; p
       <div className="max-w-2xl">
         {preset.eyebrow && <p className="eyebrow mb-3 text-stone-600">{preset.eyebrow}</p>}
         <h1 className="display text-[40px] sm:text-[56px]">{filters.q && !preset.category && !preset.collection ? `«${filters.q}»` : preset.title}</h1>
-        {preset.description && <p className="mt-4 text-[15px] leading-relaxed text-stone-600">{preset.description}</p>}
+        {preset.description && <p className="mt-4 text-[16.5px] leading-relaxed text-stone-600">{preset.description}</p>}
       </div>
 
       {!preset.collection && (
         <nav className="no-scrollbar -mx-4 mt-8 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Ангилал">
-          <Link href="/shop" className={cn('shrink-0 border px-4 py-2 text-[12.5px]', !preset.activeCategory ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}>
+          <Link href="/shop" className={cn('shrink-0 border px-4 py-2 text-[15px]', !preset.activeCategory ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}>
             Бүгд
           </Link>
           {nav.categories.map((c) => (
             <Link
               key={c.slug}
               href={`/shop/${c.slug}`}
-              className={cn('shrink-0 border px-4 py-2 text-[12.5px]', preset.activeCategory === c.slug ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}
+              className={cn('shrink-0 border px-4 py-2 text-[15px]', preset.activeCategory === c.slug ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}
             >
               {c.name}
             </Link>
@@ -67,7 +67,7 @@ export async function CatalogView({ preset, params }: { preset: CatalogPreset; p
         />
       </div>
 
-      <p className="mb-6 mt-5 text-[12.5px] text-stone-600" role="status">
+      <p className="mb-6 mt-5 text-[15px] text-stone-600" role="status">
         {results.length} бараа
       </p>
 

@@ -8,7 +8,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   owner: 'Эзэмшигч',
   manager: 'Менежер',
   staff: 'Ажилтан',
-  demo: 'Демо зочин',
+  demo: 'Зочин',
 }
 
 export const PERMISSIONS = [
@@ -78,4 +78,4 @@ export function hasPermission(role: Role, permission: Permission): boolean {
 
 /** Why a demo visitor sees a disabled control. */
 export const DEMO_READ_ONLY_REASON =
-  'Демо горимд энэ үйлдэл хаалттай. Эзэмшигчийн бүртгэлээр нэвтэрвэл бүтээгдэхүүн, үлдэгдэл, тохиргоог засна.'
+  'Жишээ админд үүнийг зөвхөн харна. Өөрийн дэлгүүрт та бүгдийг нь засна.'

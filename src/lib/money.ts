@@ -31,6 +31,11 @@ export function variantPrice(basePrice: number, priceOverride: number | null | u
   return priceOverride ?? basePrice
 }
 
+/** The normal price to show crossed out, only when it really is higher than the price asked. */
+export function crossedOutPrice(price: number, normalPrice: number | null | undefined): number | null {
+  return normalPrice && normalPrice > price ? normalPrice : null
+}
+
 /** Delivery fee after the free-delivery threshold is applied. */
 export function shippingFeeFor(subtotal: number, method: { fee: number; freeThreshold: number | null }): number {
   return method.freeThreshold !== null && subtotal >= method.freeThreshold ? 0 : method.fee

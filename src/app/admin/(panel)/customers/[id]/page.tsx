@@ -32,10 +32,10 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_2fr]">
         <div className="space-y-4">
           <Card title="Холбоо барих">
-            <p className="text-[13.5px]">{formatPhone(customer.phone)}</p>
-            <p className="text-[13.5px] text-stone-600">{customer.email ?? 'И-мэйлгүй'}</p>
+            <p className="text-[15.5px]">{formatPhone(customer.phone)}</p>
+            <p className="text-[15.5px] text-stone-600">{customer.email ?? 'И-мэйлгүй'}</p>
             {orders[0] && (
-              <p className="mt-3 text-[12.5px] text-stone-600">
+              <p className="mt-3 text-[14.5px] text-stone-600">
                 Сүүлийн хаяг: {orders[0].district}, {orders[0].address}
               </p>
             )}
@@ -49,7 +49,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           <ul className="divide-y divide-stone-100">
             {orders.map((o) => (
               <li key={o.id}>
-                <Link href={`/admin/orders/${o.id}`} className="flex flex-wrap items-center gap-3 px-5 py-3 text-[13px] hover:bg-paper">
+                <Link href={`/admin/orders/${o.id}`} className="flex flex-wrap items-center gap-3 px-5 py-3 text-[15px] hover:bg-paper">
                   <span className="w-20 font-medium">{o.number}</span>
                   <span className="flex-1 text-stone-600">{dateTime.format(o.placedAt)} · {o.itemCount} бараа</span>
                   <OrderStatusBadge status={o.status as OrderStatus} />

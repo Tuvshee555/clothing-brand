@@ -6,6 +6,7 @@ import { canTransition, nextStatuses, restoresStock } from '@/lib/orders'
 import { maskPhone, normalizePhone } from '@/lib/phone'
 import { hasPermission } from '@/lib/roles'
 import { skuPart, slugify } from '@/lib/slug'
+import { parsePriceLimits } from '@/lib/assistant-parse'
 import { amountsIn, stockCountsIn } from '@/lib/fact-check'
 
 describe('money', () => {
@@ -90,5 +91,14 @@ describe('assistant fact check helpers', () => {
   it('finds money amounts and stock counts in a reply', () => {
     expect(amountsIn('Үнэ нь 219,000₮, хүргэлт 6 000 төгрөг, нийт 225 мянга')).toEqual([219000, 6000, 225000])
     expect(stockCountsIn('L размер 4 ширхэг, M 2 ширхэг үлдсэн')).toEqual([4, 2])
+  })
+})
+
+describe('test-shop amounts in the chat', () => {
+  it('reads small amounts as money only when they are written as money or are round', () => {
+    expect(parsePriceLimits('200₮-өөс доош')).toEqual({ maxPrice: 200, minPrice: null })
+    expect(parsePriceLimits('300-аас доош юу байна')).toEqual({ maxPrice: 300, minPrice: null })
+    expect(parsePriceLimits('42-оос дээш размер')).toEqual({ maxPrice: null, minPrice: null })
+    expect(amountsIn('Үнэ 200₮, үндсэн үнэ нь 219,000₮')).toEqual([200, 219_000])
   })
 })

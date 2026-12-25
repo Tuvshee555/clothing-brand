@@ -9,7 +9,9 @@ import { ERR, ServiceError, type Actor, type ServiceContext } from '@/server/con
 import type { Database } from '@/server/db/client'
 import * as t from '@/server/db/schema'
 import { getQPay } from '@/server/payments'
+import { doorInvoice, DOOR_PROVIDER, getDoor } from '@/server/payments/ursgal'
 import { normalizePhone } from '@/lib/phone'
+import { TEST_PHONE } from '@/lib/test-shop'
 import { hmac, sha256Hex, safeEqual } from '@/server/security/crypto'
 import { applyStockChange } from './inventory'
 
@@ -160,13 +162,16 @@ export async function findCustomerOrder(db: Database, number: string, access: { 
  * «Захиалга хянах»: the order number and the phone it was placed with open the order on any
  * device. Returns the order number and a lookup link token, or null — the same null whether
  * the number does not exist or the phone does not match, so neither can be probed.
+ * The test person's phone is the same for every visitor, so with it only the browser that
+ * placed the order finds it.
  */
-export async function lookupOrder(db: Database, numberInput: string, phoneInput: string, now: Date): Promise<{ number: string; token: string } | null> {
+export async function lookupOrder(db: Database, numberInput: string, phoneInput: string, now: Date, visitorKey: string | null = null): Promise<{ number: string; token: string } | null> {
   const number = normalizeOrderNumber(numberInput)
   const phone = normalizePhone(phoneInput)
   if (!number || !phone) return null
   const [order] = await db.select().from(t.orders).where(eq(t.orders.number, number)).limit(1)
   if (!order || !safeEqual(order.customerPhone, phone)) return null
+  if (phone === TEST_PHONE && (!visitorKey || order.visitorId !== visitorKey)) return null
   return { number, token: orderLookupGrant(order, now) }
 }
 
@@ -181,6 +186,26 @@ export async function ensureQpayInvoice(db: Database, order: Order, callbackBase
     .limit(1)
   if (pending) return pending
   const qpay = getQPay()
+  // The sample shop first asks Ursgal Digital's door for a real invoice; without one it simulates.
+  const real = qpay.mode === 'mock' ? await doorInvoice(order.total) : null
+  if (real) {
+    const [payment] = await db
+      .insert(t.payments)
+      .values({
+        orderId: order.id,
+        provider: DOOR_PROVIDER,
+        mode: 'production',
+        status: 'pending',
+        amount: order.total,
+        providerInvoiceId: real.providerInvoiceId,
+        qrText: real.qrText,
+        qrImage: real.qrImage,
+        links: real.deeplinks,
+        isSimulated: false,
+      })
+      .returning()
+    return payment
+  }
   const invoice = await qpay.createInvoice({
     reference: order.number,
     amount: order.total,
@@ -198,6 +223,8 @@ export async function ensureQpayInvoice(db: Database, order: Order, callbackBase
       amount: order.total,
       providerInvoiceId: invoice.providerInvoiceId,
       qrText: invoice.qrText,
+      qrImage: invoice.qrImage,
+      links: invoice.deeplinks,
       isSimulated: qpay.mode === 'mock',
     })
     .returning()
@@ -205,12 +232,15 @@ export async function ensureQpayInvoice(db: Database, order: Order, callbackBase
 }
 
 /**
- * The demo's "simulate payment" button. Only works for a simulated (mock)
- * invoice: the order is marked `simulated` — never `paid` — and confirmed.
+ * The sample shop's "go on as paid": a press on a bank in the simulation, or «Мөнгө төлөхгүйгээр
+ * үзэх» beside a real invoice from the door. The order is marked `simulated`, never `paid`, and
+ * confirmed. A shop with its own QPay (sandbox, production) refuses it.
  */
 export async function simulateQpayPayment(ctx: ServiceContext, number: string, access: { token?: string | null; visitorKey?: string | null }) {
   const order = await findCustomerOrder(ctx.db, number, access)
   if (!order) throw ERR.notFound('Захиалга')
+  // Someone who has just paid for real and then presses «without paying» keeps the real payment.
+  if ((await verifyQpayPayment(ctx, order.number)) === 'paid') return { number: order.number, already: true }
   return ctx.db.transaction(async (tx) => {
     const [locked] = await tx.select().from(t.orders).where(eq(t.orders.id, order.id)).for('update')
     if (locked.status === 'cancelled') throw new ServiceError('cancelled', 'Цуцлагдсан захиалгад төлбөр хийх боломжгүй.')
@@ -223,10 +253,17 @@ export async function simulateQpayPayment(ctx: ServiceContext, number: string, a
       .orderBy(desc(t.payments.createdAt))
       .limit(1)
     if (!payment) throw new ServiceError('no_invoice', 'Төлбөрийн нэхэмжлэх үүсээгүй байна. Хуудсаа сэргээнэ үү.')
-    if (!payment.isSimulated || payment.mode !== 'mock') {
+    const fromDoor = payment.provider === DOOR_PROVIDER
+    if (!fromDoor && (!payment.isSimulated || payment.mode !== 'mock')) {
       throw new ServiceError('real_payment', 'Бодит QPay горимд төлбөрийг банкны аппликейшнээр хийнэ.')
     }
-    await tx.update(t.payments).set({ status: 'paid', paidAt: ctx.now }).where(eq(t.payments.id, payment.id))
+    if (fromDoor) {
+      // The real invoice stays unpaid; the pretended payment is a row of its own.
+      await tx.update(t.payments).set({ status: 'cancelled' }).where(eq(t.payments.id, payment.id))
+      await tx.insert(t.payments).values({ orderId: locked.id, provider: 'qpay', mode: 'mock', status: 'paid', amount: locked.total, isSimulated: true, paidAt: ctx.now })
+    } else {
+      await tx.update(t.payments).set({ status: 'paid', paidAt: ctx.now }).where(eq(t.payments.id, payment.id))
+    }
     const confirm = locked.status === 'pending'
     await tx
       .update(t.orders)
@@ -236,8 +273,8 @@ export async function simulateQpayPayment(ctx: ServiceContext, number: string, a
       orderId: locked.id,
       fromStatus: locked.status,
       toStatus: confirm ? 'confirmed' : locked.status,
-      note: 'Туршилтын QPay төлбөр бүртгэгдлээ (бодит мөнгө шилжээгүй). Захиалга автоматаар баталгаажлаа.',
-      actorLabel: 'QPay (симуляц)',
+      note: fromDoor ? 'Туршилтаар үргэлжлүүлсэн, мөнгө төлөөгүй. Захиалга баталгаажлаа.' : 'QPay-ээр төлбөр орлоо (жишээ, мөнгө шилжээгүй). Захиалга баталгаажлаа.',
+      actorLabel: 'QPay (жишээ)',
     })
     return { number: locked.number, already: false }
   })
@@ -254,7 +291,9 @@ export async function verifyQpayPayment(ctx: ServiceContext, number: string): Pr
     .orderBy(desc(t.payments.createdAt))
     .limit(1)
   if (!payment?.providerInvoiceId || payment.isSimulated) return 'skipped'
-  const check = await getQPay().checkInvoice(payment.providerInvoiceId)
+  const provider = payment.provider === DOOR_PROVIDER ? getDoor() : getQPay()
+  if (!provider) return 'skipped'
+  const check = await provider.checkInvoice(payment.providerInvoiceId, order.total)
   if (!check.paid || check.paidAmount < order.total) return 'unpaid'
   await ctx.db.transaction(async (tx) => {
     const [locked] = await tx.select().from(t.orders).where(eq(t.orders.id, order.id)).for('update')

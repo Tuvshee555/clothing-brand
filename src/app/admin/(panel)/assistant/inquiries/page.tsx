@@ -25,18 +25,18 @@ export default async function InquiriesPage({ searchParams }: { searchParams: Pr
       <PageHeader title="Харилцагчийн асуулт" description="Туслах хариулж чадаагүй, каталогт олдоогүй, дууссан хувилбар хүссэн асуултууд — юу нэмэх, юуг нөөцлөхийг харуулна." />
       <div className="mb-2 flex flex-wrap gap-1.5">
         {KINDS.map(([key, name]) => (
-          <Link key={key} href={`/admin/assistant/inquiries?kind=${key}&days=${days}`} className={cn('rounded-lg px-3 py-1.5 text-[12.5px]', kind === key ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
+          <Link key={key} href={`/admin/assistant/inquiries?kind=${key}&days=${days}`} className={cn('rounded-lg px-3 py-1.5 text-[14.5px]', kind === key ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
             {name}
           </Link>
         ))}
         <span className="mx-2 border-l border-stone-200" />
         {[7, 30, 90].map((d) => (
-          <Link key={d} href={`/admin/assistant/inquiries?kind=${kind}&days=${d}`} className={cn('rounded-lg px-3 py-1.5 text-[12.5px]', days === d ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
+          <Link key={d} href={`/admin/assistant/inquiries?kind=${kind}&days=${d}`} className={cn('rounded-lg px-3 py-1.5 text-[14.5px]', days === d ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
             {d} хоног
           </Link>
         ))}
       </div>
-      {kind !== 'all' && <p className="mb-4 text-[12.5px] text-stone-600">{KINDS.find(([k]) => k === kind)?.[2]}</p>}
+      {kind !== 'all' && <p className="mb-4 text-[14.5px] text-stone-600">{KINDS.find(([k]) => k === kind)?.[2]}</p>}
       {rows.length === 0 ? (
         <AEmpty title="Энэ хугацаанд асуулт алга">Туслах бүх асуултад сангаас хариулсан байна.</AEmpty>
       ) : (

@@ -61,7 +61,7 @@ export function orderNextStep(order: { status: OrderStatus; paymentMethod: Payme
       return 'Захиалга цуцлагдсан тул хүргэлт хийгдэхгүй.'
     case 'pending':
       return order.paymentMethod === 'qpay' && order.paymentStatus === 'unpaid'
-        ? 'Төлбөрөө хийнэ үү. Төлбөр орсны дараа захиалга автоматаар баталгаажна.'
+        ? 'Төлбөр ормогц захиалга баталгаажна.'
         : 'Дэлгүүр захиалгыг шалгаад удахгүй баталгаажуулна.'
     case 'confirmed':
       return 'Захиалга баталгаажсан. Бараагаа бэлтгэж эхэлнэ.'
@@ -79,14 +79,14 @@ export type PaymentMethod = 'qpay' | 'cash_on_delivery'
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   unpaid: 'Төлөгдөөгүй',
-  simulated: 'Туршилтын төлбөр',
+  simulated: 'Төлсөн (жишээ)',
   paid: 'Төлсөн',
   refunded: 'Буцаан олгосон',
 }
 
 export const PAYMENT_STATUS_HINTS: Record<PaymentStatus, string> = {
   unpaid: 'Төлбөр хараахан хийгдээгүй.',
-  simulated: 'Демо горимд дуурайлгасан төлбөр — бодит мөнгө шилжээгүй.',
+  simulated: 'Жишээ төлбөр, мөнгө шилжээгүй.',
   paid: 'Төлбөрийн үйлчилгээ баталгаажуулсан эсвэл ажилтан бүртгэсэн.',
   refunded: 'Төлбөрийг буцаан олгосон.',
 }

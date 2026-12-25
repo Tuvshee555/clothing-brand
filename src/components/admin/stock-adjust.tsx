@@ -18,7 +18,7 @@ export function StockAdjust({ variantId, stock, disabled, label }: { variantId: 
   const { pending, error, fieldErrors, run } = useAdminAction()
   if (!open) {
     return (
-      <AButton size="sm" variant="secondary" disabled={disabled} onClick={() => setOpen(true)} title={disabled ? 'Демо горимд үлдэгдэл засах боломжгүй' : undefined} aria-label={`${label} — үлдэгдэл засах`}>
+      <AButton size="sm" variant="secondary" disabled={disabled} onClick={() => setOpen(true)} title={disabled ? 'Жишээ админд зөвхөн харна' : undefined} aria-label={`${label} — үлдэгдэл засах`}>
         Засах
       </AButton>
     )
@@ -38,8 +38,8 @@ export function StockAdjust({ variantId, stock, disabled, label }: { variantId: 
         })
       }}
     >
-      <p className="text-[12.5px] font-medium">{label}</p>
-      <div className="flex gap-1 rounded-lg bg-paper-2 p-0.5 text-[12px]">
+      <p className="text-[14.5px] font-medium">{label}</p>
+      <div className="flex gap-1 rounded-lg bg-paper-2 p-0.5 text-[14px]">
         {(
           [
             ['delta', 'Нэмэх / хасах'],
@@ -61,7 +61,7 @@ export function StockAdjust({ variantId, stock, disabled, label }: { variantId: 
         aria-label="Тоо"
         aria-invalid={!!fieldErrors.value}
       />
-      {fieldErrors.value && <p className="text-[12px] text-danger">{fieldErrors.value}</p>}
+      {fieldErrors.value && <p className="text-[14px] text-danger">{fieldErrors.value}</p>}
       <select className={ainput} value={reason} onChange={(e) => setReason(e.target.value as StockReason)} aria-label="Шалтгаан">
         {STOCK_REASON_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
@@ -70,7 +70,7 @@ export function StockAdjust({ variantId, stock, disabled, label }: { variantId: 
         ))}
       </select>
       <input className={ainput} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Тэмдэглэл (заавал биш)" maxLength={200} aria-label="Тэмдэглэл" />
-      <p className="text-[12px] text-stone-600">
+      <p className="text-[14px] text-stone-600">
         Одоо: <span className="tabular">{stock}</span>
         {preview !== null && (
           <>
@@ -79,7 +79,7 @@ export function StockAdjust({ variantId, stock, disabled, label }: { variantId: 
           </>
         )}
       </p>
-      {error && <p className="text-[12px] text-danger">{error}</p>}
+      {error && <p className="text-[14px] text-danger">{error}</p>}
       <div className="flex gap-2">
         <AButton type="submit" size="sm" disabled={pending || value === '' || value === '-'}>
           {pending ? 'Хадгалж байна…' : 'Хадгалах'}

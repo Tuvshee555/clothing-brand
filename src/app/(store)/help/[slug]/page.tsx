@@ -31,27 +31,27 @@ async function PolicyBody({ params }: Props) {
           <Link
             key={k}
             href={`/help/${POLICY_SLUGS[k]}`}
-            className={cn('shrink-0 px-3 py-2 text-[13.5px]', k === key ? 'bg-ink text-white' : 'hover:bg-paper-2')}
+            className={cn('shrink-0 px-3 py-2 text-[16px]', k === key ? 'bg-ink text-white' : 'hover:bg-paper-2')}
             aria-current={k === key ? 'page' : undefined}
           >
             {policies[k].title}
           </Link>
         ))}
-        <Link href="/size-guide" className="shrink-0 px-3 py-2 text-[13.5px] hover:bg-paper-2">
+        <Link href="/size-guide" className="shrink-0 px-3 py-2 text-[16px] hover:bg-paper-2">
           Хэмжээний хүснэгт
         </Link>
       </nav>
       <article className="max-w-2xl">
         <h1 className="display text-[40px] sm:text-[52px]">{policy.title}</h1>
-        <div className="prose-store mt-8 text-[15px] leading-relaxed text-charcoal">
+        <div className="prose-store mt-8 text-[16.5px] leading-relaxed text-charcoal">
           {policy.body.split(/\n{2,}/).map((p, i) => (
             <p key={i} className="whitespace-pre-line">
               {p}
             </p>
           ))}
         </div>
-        <p className="mt-10 border-t border-stone-200 pt-5 text-[12.5px] text-stone-600">
-          Энэ нь портфолио демогийн жишээ нөхцөл бөгөөд удирдлагын самбараас засварлагдана.
+        <p className="mt-10 border-t border-stone-200 pt-5 text-[15px] text-stone-600">
+          Энэ бол жишээ дэлгүүрийн нөхцөл. Өөрийн дэлгүүрт та үүнийг админаас засна.
         </p>
       </article>
     </div>

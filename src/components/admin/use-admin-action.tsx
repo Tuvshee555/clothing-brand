@@ -31,7 +31,7 @@ export function useAdminAction() {
 export function ActionFeedback({ error, message, className }: { error: string | null; message?: string | null; className?: string }) {
   if (!error && !message) return null
   return (
-    <p role={error ? 'alert' : 'status'} className={cn('rounded-lg px-3 py-2 text-[13px]', error ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success', className)}>
+    <p role={error ? 'alert' : 'status'} className={cn('rounded-lg px-3 py-2 text-[15px]', error ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success', className)}>
       {error ?? message}
     </p>
   )
@@ -39,5 +39,5 @@ export function ActionFeedback({ error, message, className }: { error: string | 
 
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null
-  return <p className="mt-1 text-[12px] font-medium text-danger">{message}</p>
+  return <p className="mt-1 text-[14px] font-medium text-danger">{message}</p>
 }

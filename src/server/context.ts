@@ -41,7 +41,7 @@ export const ERR = {
   demoReadOnly: () =>
     new ServiceError(
       'demo_read_only',
-      'Демо горимд энэ үйлдэл хаалттай. Эзэмшигчийн бүртгэлээр нэвтэрвэл засварлах боломжтой.',
+      'Жишээ админд үүнийг зөвхөн харна. Өөрийн дэлгүүрт та бүгдийг нь засна.',
     ),
   notFound: (what = 'Мэдээлэл') => new ServiceError('not_found', `${what} олдсонгүй.`),
   rateLimited: () => new ServiceError('rate_limited', 'Хэт олон оролдлого хийлээ. Түр хүлээгээд дахин оролдоно уу.'),

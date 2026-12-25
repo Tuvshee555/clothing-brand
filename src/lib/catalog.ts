@@ -76,12 +76,12 @@ export const SORT_OPTIONS = {
 } as const
 export type SortKey = keyof typeof SORT_OPTIONS
 
-/** Price filter buckets for the catalogue (inclusive lower bound, exclusive upper). */
+/** Price filter buckets for the catalogue's test prices (inclusive lower bound, exclusive upper). */
 export const PRICE_BUCKETS = [
-  { key: 'u100', label: '100,000₮ хүртэл', min: 0, max: 100_000 },
-  { key: '100-200', label: '100,000–200,000₮', min: 100_000, max: 200_000 },
-  { key: '200-300', label: '200,000–300,000₮', min: 200_000, max: 300_000 },
-  { key: 'o300', label: '300,000₮-аас дээш', min: 300_000, max: null },
+  { key: 'u100', label: '100₮ хүртэл', min: 0, max: 101 },
+  { key: '100-200', label: '101–200₮', min: 101, max: 201 },
+  { key: '200-300', label: '201–300₮', min: 201, max: 301 },
+  { key: 'o300', label: '300₮-өөс дээш', min: 301, max: null },
 ] as const
 export type PriceBucketKey = (typeof PRICE_BUCKETS)[number]['key']
 

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Heart, UserRound } from 'lucide-react'
+import { Heart, Package } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Suspense } from 'react'
@@ -9,35 +9,14 @@ import { getStoreContent } from '@/server/queries/settings'
 import { getCartCount } from '@/server/services/cart'
 import { readVisitorKey } from '@/server/visitor'
 import { CartButton } from './cart-drawer'
-import { AssistantHeaderButton, MobileMenu, SearchButton } from './header-client'
+import { MobileMenu, SearchButton } from './header-client'
+import { SampleBar } from './sample-bar'
 import { WishlistCount } from './wishlist'
 
-/** «Жишээ сайт · Ийм сайт хийлгэх»: the one sample label, and the way to order a site like this. */
+/** The sample line, with the shop's own announcement beside it where there is room. */
 export async function AnnouncementBar() {
   const { info } = await getStoreContent()
-  // The label beside it already says this is a sample, so the offer drops its own «Демо …» part.
-  const offer = info.announcementEnabled
-    ? info.announcement
-        .split(' · ')
-        .filter((part) => !part.startsWith('Демо'))
-        .join(' · ')
-    : ''
-  return (
-    <div className="bg-ink text-white">
-      <div className="container-page flex h-9 items-center justify-center gap-6 text-[12.5px] tracking-[0.02em] sm:justify-between">
-        <p className="hidden truncate text-white/75 sm:block">{offer}</p>
-        <a href={BRAND.orderUrl} target="_blank" rel="noopener" className="flex h-9 shrink-0 items-center gap-2 whitespace-nowrap">
-          <span className="text-white/70">Жишээ сайт</span>
-          <span className="text-white/40" aria-hidden>
-            ·
-          </span>
-          <span className="inline-flex items-center gap-1 font-medium underline decoration-white/40 underline-offset-4">
-            Ийм сайт хийлгэх <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-          </span>
-        </a>
-      </div>
-    </div>
-  )
+  return <SampleBar offer={info.announcementEnabled ? info.announcement : undefined} />
 }
 
 async function CartCount() {
@@ -48,7 +27,7 @@ async function CartCount() {
 export async function Header() {
   const nav = await getNavigation()
   const featured = nav.collections.find((c) => c.slug === 'winter-edit') ?? nav.collections[0]
-  const navLink = 'link-underline py-1 text-[12.5px] uppercase tracking-[0.12em]'
+  const navLink = 'link-underline py-1 text-[15px] uppercase tracking-[0.12em]'
   // No backdrop-blur on the header: it would become the box that the phone menu and search panel
   // (position: fixed, rendered inside it) are cut to. z-50 keeps them over the checkout bar.
   return (
@@ -77,13 +56,13 @@ export async function Header() {
                     <ul className="space-y-2.5">
                       {nav.categories.map((c) => (
                         <li key={c.slug}>
-                          <Link href={`/shop/${c.slug}`} className="link-underline text-[15px]">
+                          <Link href={`/shop/${c.slug}`} className="link-underline text-[16.5px]">
                             {c.name}
                           </Link>
                         </li>
                       ))}
                       <li>
-                        <Link href="/shop" className="link-underline text-[15px] font-medium">
+                        <Link href="/shop" className="link-underline text-[16.5px] font-medium">
                           Бүх бараа
                         </Link>
                       </li>
@@ -94,7 +73,7 @@ export async function Header() {
                     <ul className="space-y-2.5">
                       {nav.collections.map((c) => (
                         <li key={c.slug}>
-                          <Link href={`/collections/${c.slug}`} className="link-underline text-[15px]">
+                          <Link href={`/collections/${c.slug}`} className="link-underline text-[16.5px]">
                             {c.name}
                           </Link>
                         </li>
@@ -125,13 +104,10 @@ export async function Header() {
 
         <div className="flex items-center justify-end">
           <SearchButton />
-          <Suspense fallback={null}>
-            <AssistantHeaderButton />
-          </Suspense>
-          <Link href="/orders" className="hidden h-10 w-10 place-items-center hover:bg-paper-2 sm:grid" aria-label="Миний захиалга">
-            <UserRound className="h-[19px] w-[19px]" strokeWidth={1.5} />
+          <Link href="/orders" className="grid h-11 w-11 place-items-center hover:bg-paper-2" aria-label="Миний захиалга">
+            <Package className="h-[19px] w-[19px]" strokeWidth={1.5} />
           </Link>
-          <Link href="/wishlist" className="relative hidden h-10 w-10 place-items-center hover:bg-paper-2 sm:grid" aria-label="Хадгалсан бараа">
+          <Link href="/wishlist" className="relative hidden h-11 w-11 place-items-center hover:bg-paper-2 sm:grid" aria-label="Хадгалсан бараа">
             <Heart className="h-[19px] w-[19px]" strokeWidth={1.5} />
             <WishlistCount />
           </Link>

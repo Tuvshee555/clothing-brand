@@ -7,7 +7,7 @@ export default function WishlistPage() {
   return (
     <div className="container-page pt-10 sm:pt-14">
       <h1 className="display mb-2 text-[40px] sm:text-[52px]">Хадгалсан бараа</h1>
-      <p className="mb-10 text-[14px] text-stone-600">Зүрхэн тэмдэгтэй барааг энэ хөтөч дээрээ хадгална. Бүртгэл шаардлагагүй.</p>
+      <p className="mb-10 text-[16px] text-stone-600">Зүрхэн тэмдэгтэй барааг энэ хөтөч дээрээ хадгална. Бүртгэл шаардлагагүй.</p>
       <WishlistView />
     </div>
   )

@@ -20,6 +20,7 @@ export interface ProductFormValues {
   care: string
   fit: string
   basePrice: number
+  normalPrice: number | null
   status: ProductStatus
   isFeatured: boolean
   isNewArrival: boolean
@@ -31,7 +32,7 @@ export interface ProductFormValues {
 
 function Label({ htmlFor, children, hint }: { htmlFor: string; children: React.ReactNode; hint?: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1 block text-[12.5px] font-medium">
+    <label htmlFor={htmlFor} className="mb-1 block text-[14.5px] font-medium">
       {children}
       {hint && <span className="ml-1.5 font-normal text-stone-500">{hint}</span>}
     </label>
@@ -56,6 +57,7 @@ export function ProductForm({
   const [slugTouched, setSlugTouched] = useState(!!productId)
   const [tagText, setTagText] = useState(initial.tags.join(', '))
   const [priceText, setPriceText] = useState(String(initial.basePrice || ''))
+  const [normalText, setNormalText] = useState(initial.normalPrice ? String(initial.normalPrice) : '')
   const { pending, error, fieldErrors, message, run } = useAdminAction()
   const set = <K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) => setV((s) => ({ ...s, [key]: value }))
   const manualCollections = collections.filter((c) => !(c.slug in SMART_COLLECTIONS))
@@ -64,6 +66,7 @@ export function ProductForm({
     const payload = {
       ...v,
       basePrice: Number(priceText.replace(/[\s,₮]/g, '')) || 0,
+      normalPrice: Number(normalText.replace(/[\s,₮]/g, '')) || null,
       tags: tagText
         .split(',')
         .map((s) => s.trim().toLowerCase())
@@ -146,6 +149,13 @@ export function ProductForm({
             <FieldError message={fieldErrors.basePrice} />
           </div>
           <div>
+            <Label htmlFor="p-normal" hint="(зураастай харагдана, хоосон байж болно)">
+              Өмнөх үнэ
+            </Label>
+            <input id="p-normal" inputMode="numeric" className={ainput} value={normalText} onChange={(e) => setNormalText(e.target.value)} aria-invalid={!!fieldErrors.normalPrice} />
+            <FieldError message={fieldErrors.normalPrice} />
+          </div>
+          <div>
             <Label htmlFor="p-status">Төлөв</Label>
             <select id="p-status" className={ainput} value={v.status} onChange={(e) => set('status', e.target.value as ProductStatus)} aria-invalid={!!fieldErrors.status}>
               {(Object.keys(PRODUCT_STATUS_LABELS) as ProductStatus[]).map((s) => (
@@ -191,30 +201,30 @@ export function ProductForm({
               Шошго
             </Label>
             <input id="p-tags" className={ainput} value={tagText} onChange={(e) => setTagText(e.target.value)} placeholder="winter, wool, layering" />
-            <p className="mt-1 text-[11.5px] text-stone-500">
+            <p className="mt-1 text-[13.5px] text-stone-500">
               Танигддаг: {Object.entries(TAG_LABELS)
                 .map(([k, l]) => `${k} (${l})`)
                 .join(', ')}
             </p>
           </div>
           <div className="space-y-2">
-            <p className="text-[12.5px] font-medium">Онцлох</p>
-            <label className="flex items-center gap-2 text-[13px]">
+            <p className="text-[14.5px] font-medium">Онцлох</p>
+            <label className="flex items-center gap-2 text-[15px]">
               <input type="checkbox" className="h-4 w-4 accent-ink" checked={v.isFeatured} onChange={(e) => set('isFeatured', e.target.checked)} /> Онцлох бараа (эхэнд гарна)
             </label>
-            <label className="flex items-center gap-2 text-[13px]">
+            <label className="flex items-center gap-2 text-[15px]">
               <input type="checkbox" className="h-4 w-4 accent-ink" checked={v.isNewArrival} onChange={(e) => set('isNewArrival', e.target.checked)} /> Шинэ ирэлт («Шинэ» цуглуулгад автоматаар)
             </label>
           </div>
         </div>
 
         <div>
-          <p className="mb-2 text-[12.5px] font-medium">Цуглуулга</p>
+          <p className="mb-2 text-[14.5px] font-medium">Цуглуулга</p>
           <div className="flex flex-wrap gap-2">
             {manualCollections.map((c) => {
               const on = v.collectionIds.includes(c.id)
               return (
-                <label key={c.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-[12.5px] ${on ? 'border-ink bg-ink text-white' : 'border-stone-300 bg-white'}`}>
+                <label key={c.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-[14.5px] ${on ? 'border-ink bg-ink text-white' : 'border-stone-300 bg-white'}`}>
                   <input
                     type="checkbox"
                     className="sr-only"
@@ -226,11 +236,11 @@ export function ProductForm({
               )
             })}
           </div>
-          <p className="mt-1.5 text-[11.5px] text-stone-500">«Шинэ ирэлт», «Эмэгтэй», «Эрэгтэй» цуглуулга барааны мэдээллээс автоматаар бүрдэнэ.</p>
+          <p className="mt-1.5 text-[13.5px] text-stone-500">«Шинэ ирэлт», «Эмэгтэй», «Эрэгтэй» цуглуулга барааны мэдээллээс автоматаар бүрдэнэ.</p>
         </div>
 
         <details className="rounded-lg border border-stone-200 p-3">
-          <summary className="text-[12.5px] font-medium">Хайлтын систем (SEO)</summary>
+          <summary className="text-[14.5px] font-medium">Хайлтын систем (SEO)</summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="p-seo-title">Гарчиг</Label>
@@ -247,7 +257,7 @@ export function ProductForm({
         <AButton type="submit" disabled={readOnly || pending}>
           {pending ? 'Хадгалж байна…' : productId ? 'Хадгалах' : 'Бараа үүсгэх'}
         </AButton>
-        {readOnly && <span className="text-[12.5px] text-stone-600">Демо горимд засварлах боломжгүй — зөвхөн харах.</span>}
+        {readOnly && <span className="text-[14.5px] text-stone-600">Жишээ админд зөвхөн харна.</span>}
       </div>
       <ActionFeedback error={error} message={message} />
     </form>

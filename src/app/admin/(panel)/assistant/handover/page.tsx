@@ -34,11 +34,11 @@ export default async function HandoverPage({ searchParams }: { searchParams: Pro
       />
       <Notice>
         Хүлээн авсан яриад та {settings.handoverAutoResumeHours ? `${settings.handoverAutoResumeHours} цаг` : 'хэзээ ч'} бичихгүй бол туслах {settings.handoverAutoResumeHours ? 'дахин хариулж эхэлнэ' : 'автоматаар буцахгүй'} (Чатботын тохиргоо).
-        {actor.role === 'demo' && ' Демо: дэлгүүрийн туслахад «ажилтантай холбогдох» гэж бичээд, тэр яриаг энд хүлээн авч хариулж үзээрэй.'}
+        {actor.role === 'demo' && ' Дэлгүүрийн чатботод «ажилтантай холбогдох» гэж бичээд, тэр яриандаа эндээс хариулж үзээрэй.'}
       </Notice>
       <div className="mb-4 flex flex-wrap gap-1.5">
         {TABS.map(([key, label]) => (
-          <Link key={key} href={key === 'active' ? '/admin/assistant/handover' : `/admin/assistant/handover?status=${key}`} className={cn('rounded-lg px-3 py-1.5 text-[12.5px]', status === key ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
+          <Link key={key} href={key === 'active' ? '/admin/assistant/handover' : `/admin/assistant/handover?status=${key}`} className={cn('rounded-lg px-3 py-1.5 text-[14.5px]', status === key ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
             {label}
           </Link>
         ))}
@@ -71,7 +71,7 @@ export default async function HandoverPage({ searchParams }: { searchParams: Pro
                   <Link href={`/admin/assistant/conversations/${h.conversationId}`} className="font-medium hover:underline">
                     «{h.question}»
                   </Link>
-                  <span className="mt-1 block text-[12px] text-stone-600">
+                  <span className="mt-1 block text-[14px] text-stone-600">
                     {h.context.products?.length ? `Бараа: ${h.context.products.map((p) => p.name).join(', ')}` : 'Бараа дурдаагүй'}
                     {h.context.variant ? ` · ${[h.context.variant.color, h.context.variant.size].filter(Boolean).join(' / ')}` : ''}
                     {h.context.purchaseIntent ? ' · авах хүсэлтэй' : ''}
@@ -79,15 +79,15 @@ export default async function HandoverPage({ searchParams }: { searchParams: Pro
                 </Td>
                 <Td>
                   {h.customerName ?? <span className="text-stone-500">—</span>}
-                  {h.customerPhone && <span className="block text-[12px] text-stone-500">{formatPhone(h.customerPhone)}</span>}
+                  {h.customerPhone && <span className="block text-[14px] text-stone-500">{formatPhone(h.customerPhone)}</span>}
                 </Td>
                 <Td>
                   <HandoverStatusBadge status={h.status} />
-                  {h.assignedName && <span className="mt-1 block text-[12px] text-stone-500">{h.assignedName}</span>}
+                  {h.assignedName && <span className="mt-1 block text-[14px] text-stone-500">{h.assignedName}</span>}
                 </Td>
                 <Td className="whitespace-nowrap text-stone-600">
                   {h.status === 'resolved' ? dateTime.format(h.createdAt) : waited(h.createdAt)}
-                  {h.unread > 0 && h.status !== 'resolved' && <span className="mt-1 block text-[11.5px] text-warning">{h.unread} шинэ мессеж</span>}
+                  {h.unread > 0 && h.status !== 'resolved' && <span className="mt-1 block text-[13.5px] text-warning">{h.unread} шинэ мессеж</span>}
                 </Td>
               </tr>
             ))}

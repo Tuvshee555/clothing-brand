@@ -8,15 +8,16 @@ import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { useCartDrawer } from '@/components/store/cart-drawer'
 import { Spinner } from '@/components/ui/feedback'
 import type { ChatAction, ChatView, PublicChatMessage } from '@/lib/assistant/types'
-import { ASSISTANT_OPEN_EVENT, hidesAssistant } from '@/lib/assistant-ui'
+import { ASSISTANT_OPEN_EVENT, CHAT_PARAM } from '@/lib/assistant-ui'
 import { cn } from '@/lib/cn'
 import { formatMoney } from '@/lib/money'
+import { SAMPLE_SHOP_LINE } from '@/lib/test-shop'
 import { addToCartAction } from '@/server/actions/store'
 
 // The conversation id is not a secret: the conversation belongs to this
 // browser's httpOnly visitor cookie, which the server checks on every request.
 const STORAGE_KEY = 'manan.assistant.conversation'
-const STARTERS = ['Ямар hoodie байна?', 'Хар hoodie L размер байгаа юу?', '200,000₮-өөс доош ямар цамц байна?', 'Хүргэлт хэд хоног вэ?', 'Яаж захиалах вэ?']
+const STARTERS = ['Ямар hoodie байна?', 'Хар hoodie L размер байгаа юу?', 'Хамгийн хямд нь аль вэ?', 'Хүргэлт хэд хоног вэ?', 'Яаж захиалах вэ?']
 /** While a person is involved the widget checks for replies: 5 s, slowing to 30 s, for at most 10 minutes. */
 const POLL_START_MS = 5_000
 const POLL_MAX_MS = 30_000
@@ -132,13 +133,13 @@ export function ChatThread({
   }, [messages.length, pending])
   const lastAssistant = [...messages].reverse().find((m) => m.role !== 'customer')
   return (
-    <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-4 text-[13.5px] leading-relaxed" aria-live="polite">
+    <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-4 text-[16px] leading-relaxed" aria-live="polite">
       {messages.length === 0 && (
         <>
-          <div className="max-w-[92%] bg-white px-3.5 py-3">Сайн байна уу! Бараа, өнгө, хэмжээ, үлдэгдэл, хүргэлт, буцаалтын талаар асуугаарай. Би дэлгүүрийн сангаас шалгаж хариулна.</div>
+          <div className="max-w-[92%] bg-white px-3.5 py-3">Сайн байна уу! Юу сонирхож байна вэ? Үнэ, хэмжээ, үлдэгдэл, хүргэлтийг асуугаарай. Эндээс шууд захиалж ч болно.</div>
           <div className="flex flex-wrap gap-2">
             {STARTERS.map((s) => (
-              <button key={s} type="button" onClick={() => onSend(s)} className="border border-stone-300 bg-paper px-3 py-1.5 text-left text-[12.5px] hover:border-ink">
+              <button key={s} type="button" onClick={() => onSend(s)} className="border border-stone-300 bg-paper px-3.5 py-2.5 text-left text-[15.5px] hover:border-ink">
                 {s}
               </button>
             ))}
@@ -163,7 +164,7 @@ export function ChatThread({
           </div>
           {m.failed && (
             <button type="button" onClick={() => onSend(m.text, m.failed!.clientMessageId)} className="mt-1 inline-flex items-center gap-1 text-[11.5px] text-danger underline">
-              <RotateCcw className="h-3 w-3" /> Илгээгдсэнгүй — дахин оролдох
+              <RotateCcw className="h-3 w-3" /> Илгээгдсэнгүй. Дахин илгээх
             </button>
           )}
           {m.cards && m.cards.length > 0 && (
@@ -171,9 +172,9 @@ export function ChatThread({
               {m.cards.slice(0, 4).map((p) => (
                 <Link key={p.slug} href={p.url} className="group flex gap-2 border border-stone-200 bg-white p-1.5 hover:border-ink" onClick={onNavigate}>
                   <span className="relative aspect-[4/5] w-12 shrink-0 bg-bone">{p.image && <Image src={p.image} alt={p.imageAlt} fill sizes="48px" className="object-cover" />}</span>
-                  <span className="min-w-0 py-0.5 text-[11.5px] leading-snug">
+                  <span className="min-w-0 py-0.5 text-[14px] leading-snug">
                     <span className="line-clamp-2 group-hover:underline">{p.name}</span>
-                    <span className="tabular mt-0.5 block text-stone-600">{p.price === p.maxPrice ? formatMoney(p.price) : `${formatMoney(p.price)}+`}</span>
+                    <span className="tabular mt-0.5 block font-medium text-ink">{p.price === p.maxPrice ? formatMoney(p.price) : `${formatMoney(p.price)}+`}</span>
                   </span>
                 </Link>
               ))}
@@ -183,7 +184,7 @@ export function ChatThread({
             <div className="mt-2 flex flex-wrap gap-2">
               {m.actions.map((a, i) =>
                 a.type === 'link' ? (
-                  <Link key={i} href={a.href} onClick={onNavigate} className="border border-stone-300 bg-white px-3 py-1.5 text-[12px] hover:border-ink">
+                  <Link key={i} href={a.href} onClick={onNavigate} className="border border-stone-300 inline-flex min-h-11 items-center bg-white px-3.5 py-2 text-[15.5px] hover:border-ink">
                     {a.label}
                   </Link>
                 ) : (
@@ -192,7 +193,7 @@ export function ChatThread({
                     type="button"
                     disabled={pending}
                     onClick={() => onAction(a)}
-                    className="inline-flex items-center gap-1.5 bg-ink px-3 py-1.5 text-[12px] text-white hover:bg-charcoal disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 min-h-11 bg-ink px-3.5 py-2 text-[15.5px] text-white hover:bg-charcoal disabled:opacity-50"
                   >
                     <ShoppingBag className="h-3.5 w-3.5" /> {a.label}
                   </button>
@@ -203,7 +204,7 @@ export function ChatThread({
           {m.id === lastAssistant?.id && m.suggestions && m.suggestions.length > 0 && !view?.paused && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {m.suggestions.map((s) => (
-                <button key={s} type="button" disabled={pending} onClick={() => onSend(s)} className="border border-stone-300 bg-paper px-2.5 py-1 text-[12px] hover:border-ink disabled:opacity-50">
+                <button key={s} type="button" disabled={pending} onClick={() => onSend(s)} className="border border-stone-300 min-h-11 bg-paper px-3.5 py-2 text-left text-[15.5px] hover:border-ink disabled:opacity-50">
                   {s}
                 </button>
               ))}
@@ -213,7 +214,7 @@ export function ChatThread({
       ))}
       {pending && (
         <div className="flex items-center gap-2 text-stone-600">
-          <Spinner /> {view?.paused ? 'Илгээж байна…' : 'Сангаас шалгаж байна…'}
+          <Spinner /> {view?.paused ? 'Илгээж байна…' : 'Шалгаж байна…'}
         </div>
       )}
     </div>
@@ -235,10 +236,18 @@ export function AssistantWidget({ storeName }: { storeName: string }) {
   const pageSlug = /^\/products\/([a-z0-9-]+)/.exec(pathname)?.[1] ?? null
   const pollSince = useRef(0)
 
-  // The phone header's chat button (the floating one is hidden on phones so it never covers content).
+  // Going on to the cart, checkout or an order: the open chat would cover the very thing to press.
+  const [lastPath, setLastPath] = useState(pathname)
+  if (pathname !== lastPath) {
+    setLastPath(pathname)
+    if (/^\/(?:cart|checkout|orders)(?:\/|$)/.test(pathname)) setOpen(false)
+  }
+
+  // «Чатбот» in the top line opens it, and so does a link that carries ?chat=1.
   useEffect(() => {
     const onOpen = () => setOpen(true)
     window.addEventListener(ASSISTANT_OPEN_EVENT, onOpen)
+    if (new URLSearchParams(window.location.search).get(CHAT_PARAM) === '1') onOpen()
     return () => window.removeEventListener(ASSISTANT_OPEN_EVENT, onOpen)
   }, [])
 
@@ -262,7 +271,8 @@ export function AssistantWidget({ storeName }: { storeName: string }) {
 
   useEffect(() => {
     if (!open) return
-    inputRef.current?.focus()
+    // On a phone the keyboard would cover the ready-made questions: the customer taps when they want to type.
+    if (window.innerWidth >= 640) inputRef.current?.focus()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -351,43 +361,40 @@ export function AssistantWidget({ storeName }: { storeName: string }) {
   }
   const closeOnMobile = () => window.innerWidth < 640 && setOpen(false)
 
-  // Checkout, order and order-lookup pages: no floating chat on top of the task.
-  if (hidesAssistant(pathname)) return null
-
   return (
     <>
       {!open && (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-ink px-4 py-3 text-[12px] font-medium uppercase tracking-[0.12em] text-white shadow-lg transition hover:bg-charcoal sm:bottom-6 sm:right-6 sm:flex"
-          aria-label="Худалдааны туслах нээх"
+          className="fixed bottom-[calc(1rem+var(--bottom-bar)+env(safe-area-inset-bottom))] right-4 z-40 grid h-15 w-15 place-items-center rounded-full border border-white/25 bg-ink text-white shadow-[0_8px_24px_rgba(22,21,20,0.28)] transition-colors hover:bg-charcoal sm:right-6 lg:bottom-6"
+          aria-label="Чатбот нээх"
         >
-          <MessageCircle className="h-4 w-4" strokeWidth={1.6} /> Туслах
-          {humanActive && <span className="h-2 w-2 rounded-full bg-accent" aria-label="Ажилтан холбогдсон" />}
+          <MessageCircle className="h-7 w-7" strokeWidth={1.6} aria-hidden />
+          {humanActive && <span className="absolute right-0.5 top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-accent" aria-label="Ажилтан холбогдсон" />}
         </button>
       )}
       {open && (
-        <section className="fixed inset-x-0 bottom-0 z-[55] flex h-[min(660px,88dvh)] flex-col border border-stone-200 bg-paper shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[400px]" aria-label="Худалдааны туслах">
+        <section className="fixed inset-x-0 bottom-0 z-[55] flex h-[min(720px,88dvh)] flex-col border border-stone-200 bg-paper shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[400px]" aria-label="Худалдааны туслах">
           <header className="flex items-start justify-between gap-3 border-b border-stone-200 px-4 py-3">
             <div>
-              <p className="text-sm font-medium">{storeName} туслах</p>
-              <p className="text-[11.5px] text-stone-600">Үнэ, үлдэгдлийг дэлгүүрийн сангаас шууд уншина</p>
+              <p className="text-[17px] font-medium">{storeName} чатбот</p>
+              <p className="text-[14px] text-stone-600">Үнэ, үлдэгдлийг шууд шалгаж хариулна</p>
             </div>
             <div className="flex items-center gap-1">
               {messages.length > 0 && (
-                <button type="button" onClick={restart} className="grid h-9 w-9 place-items-center hover:bg-paper-2" aria-label="Шинэ яриа эхлэх" title="Шинэ яриа">
+                <button type="button" onClick={restart} className="grid h-11 w-11 place-items-center hover:bg-paper-2" aria-label="Шинэ яриа эхлэх" title="Шинэ яриа">
                   <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               )}
-              <button type="button" onClick={() => setOpen(false)} className="grid h-9 w-9 place-items-center hover:bg-paper-2" aria-label="Туслах хаах">
+              <button type="button" onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center hover:bg-paper-2" aria-label="Туслах хаах">
                 <X className="h-4.5 w-4.5" strokeWidth={1.5} />
               </button>
             </div>
           </header>
           {view && !view.enabled && <p className="border-b border-stone-200 bg-warning-soft px-4 py-2 text-[12px] text-warning">Туслах түр унтраалттай. Мессеж үлдээвэл ажилтан энд хариулна.</p>}
           {view?.paused ? (
-            <p className="border-b border-stone-200 bg-accent-soft px-4 py-2 text-[12px] text-accent">Ажилтан холбогдсон — хариулт энд гарна.</p>
+            <p className="border-b border-stone-200 bg-accent-soft px-4 py-2 text-[12px] text-accent">Ажилтан холбогдсон. Хариулт энд гарна.</p>
           ) : (
             view?.humanActive && <p className="border-b border-stone-200 bg-info-soft px-4 py-2 text-[12px] text-info">Ажилтанд мэдэгдсэн. Хүлээх хооронд надаас асууж болно.</p>
           )}
@@ -406,7 +413,7 @@ export function AssistantWidget({ storeName }: { storeName: string }) {
                 {notice}
               </p>
             )}
-            <div className="flex items-end gap-2 border border-stone-300 bg-white px-3 py-2 focus-within:border-ink">
+            <div className="flex items-end gap-2 border border-stone-300 bg-white py-1 pl-3 pr-1 focus-within:border-ink">
               <label htmlFor="assistant-input" className="sr-only">
                 Асуулт
               </label>
@@ -423,15 +430,15 @@ export function AssistantWidget({ storeName }: { storeName: string }) {
                     send(input)
                   }
                 }}
-                placeholder="Жишээ: хар hoodie L размер байгаа юу?"
-                className="max-h-28 min-h-6 flex-1 resize-none bg-transparent text-[13.5px] outline-none placeholder:text-stone-500"
+                placeholder="Асуултаа бичнэ үү"
+                className="max-h-28 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[16px] outline-none placeholder:text-stone-500"
               />
-              <button type="submit" disabled={pending || !input.trim()} className="grid h-8 w-8 shrink-0 place-items-center bg-ink text-white disabled:opacity-30" aria-label="Илгээх">
+              <button type="submit" disabled={pending || !input.trim()} className="grid h-11 w-11 shrink-0 place-items-center bg-ink text-white disabled:opacity-30" aria-label="Илгээх">
                 <ArrowUp className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-2 text-[10.5px] leading-snug text-stone-500">
-              Демо туслах. Чатаар захиалахад таны «тийм» баталгаажуулалтын дараа л захиалга үүснэ; төлбөр симуляц, мөнгө шилжихгүй. Хүн хэрэгтэй бол «ажилтантай холбогдох» гэж бичээрэй.
+            <p className="mt-2 text-[13.5px] leading-snug text-stone-600">
+              {SAMPLE_SHOP_LINE}
             </p>
           </form>
         </section>

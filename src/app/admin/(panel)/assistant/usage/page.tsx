@@ -34,7 +34,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
         actions={
           <div className="flex gap-1.5">
             {[7, 30, 90].map((d) => (
-              <Link key={d} href={`/admin/assistant/usage?days=${d}`} className={cn('rounded-lg px-3 py-1.5 text-[12.5px]', days === d ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
+              <Link key={d} href={`/admin/assistant/usage?days=${d}`} className={cn('rounded-lg px-3 py-1.5 text-[14.5px]', days === d ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
                 {d} хоног
               </Link>
             ))}
@@ -56,13 +56,13 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
         <Stat label="AI-аар өгсөн хариулт" value={`${replies?.ai ?? 0} / ${replies?.total ?? 0}`} hint="Үлдсэн нь дэлгүүрийн сангаас (зардалгүй)" />
       </div>
       <Card className="mb-4">
-        <div className="flex flex-wrap items-center gap-3 text-[13px]">
+        <div className="flex flex-wrap items-center gap-3 text-[15px]">
           <ModeBadge mode={status.mode} />
           <span>
             AI-ийн түвшин: <strong>{aiLevelLabel(status.model)}</strong>. {status.reason}
           </span>
         </div>
-        <p className="mt-2 text-[12px] text-stone-500">Зардлыг төгрөгөөр ойролцоогоор харуулна — нэхэмжлэх биш.</p>
+        <p className="mt-2 text-[14px] text-stone-500">Зардлыг төгрөгөөр ойролцоогоор харуулна — нэхэмжлэх биш.</p>
       </Card>
       {daily.length === 0 ? (
         <AEmpty title="Энэ хугацаанд AI хариулт алга">Туслах бүх асуултад дэлгүүрийн сангаас шууд хариулсан.</AEmpty>

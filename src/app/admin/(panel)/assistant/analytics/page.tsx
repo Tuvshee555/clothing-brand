@@ -25,7 +25,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         actions={
           <div className="flex gap-1.5">
             {[7, 30, 90].map((d) => (
-              <Link key={d} href={`/admin/assistant/analytics?days=${d}`} className={cn('rounded-lg px-3 py-1.5 text-[12.5px]', days === d ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
+              <Link key={d} href={`/admin/assistant/analytics?days=${d}`} className={cn('rounded-lg px-3 py-1.5 text-[14.5px]', days === d ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
                 {d} хоног
               </Link>
             ))}
@@ -66,7 +66,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               { label: 'Хариулж чадаагүй', value: s.unanswered },
             ]}
           />
-          <Link href="/admin/assistant/inquiries" className="mt-3 inline-block text-[12.5px] underline underline-offset-2">
+          <Link href="/admin/assistant/inquiries" className="mt-3 inline-block text-[14.5px] underline underline-offset-2">
             Асуултуудыг харах
           </Link>
         </Card>

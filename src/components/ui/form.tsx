@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 export const inputClass =
-  'block w-full border border-stone-300 bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-stone-500 ' +
+  'block w-full border border-stone-300 bg-white px-3.5 py-2.5 text-[16.5px] text-ink placeholder:text-stone-500 ' +
   'transition-colors hover:border-stone-400 focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink ' +
   'disabled:cursor-not-allowed disabled:bg-paper-2 disabled:text-stone-600 aria-[invalid=true]:border-danger'
 
@@ -27,7 +27,7 @@ export function Field({
 }) {
   return (
     <div className={cn('space-y-1.5', className)}>
-      <label htmlFor={id} className="block text-[13px] font-medium text-ink">
+      <label htmlFor={id} className="block text-[15.5px] font-medium text-ink">
         {label}
         {required && (
           <span className="ml-0.5 text-accent" aria-hidden="true">
@@ -38,12 +38,12 @@ export function Field({
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-[12.5px] text-stone-600">
+        <p id={`${id}-hint`} className="text-[15px] text-stone-600">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-hint`} className="text-[12.5px] font-medium text-danger" role="alert">
+        <p id={`${id}-hint`} className="text-[15px] font-medium text-danger" role="alert">
           {error}
         </p>
       )}
@@ -72,7 +72,7 @@ const CHEVRON =
 
 export function Checkbox({ label, className, ...props }: ComponentProps<'input'> & { label: ReactNode }) {
   return (
-    <label className={cn('flex cursor-pointer items-start gap-3 text-sm text-ink', className)}>
+    <label className={cn('flex cursor-pointer items-start gap-3 text-[16px] text-ink', className)}>
       <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-ink" {...props} />
       <span>{label}</span>
     </label>

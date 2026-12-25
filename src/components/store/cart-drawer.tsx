@@ -9,8 +9,10 @@ import { Alert, Spinner } from '@/components/ui/feedback'
 import { MAX_LINE_QUANTITY } from '@/lib/catalog'
 import { cn } from '@/lib/cn'
 import { formatMoney } from '@/lib/money'
+import { FREE_DELIVERY_LINE } from '@/lib/test-shop'
 import { loadCartAction, updateCartAction } from '@/server/actions/store'
 import type { CartView } from '@/server/services/cart'
+import { NormalPrice } from './price'
 
 type CartContextValue = { open: (cart?: CartView, note?: string) => void; close: () => void }
 const CartContext = createContext<CartContextValue | null>(null)
@@ -21,7 +23,7 @@ export function useCartDrawer() {
   return ctx
 }
 
-export function CartProvider({ children, freeShippingThreshold }: { children: ReactNode; freeShippingThreshold: number | null }) {
+export function CartProvider({ children, freeShippingThreshold, freeDelivery }: { children: ReactNode; freeShippingThreshold: number | null; freeDelivery: boolean }) {
   const [isOpen, setOpen] = useState(false)
   const [cart, setCart] = useState<CartView | null>(null)
   const [note, setNote] = useState<string | null>(null)
@@ -72,7 +74,7 @@ export function CartProvider({ children, freeShippingThreshold }: { children: Re
               <h2 id="cart-drawer-title" className="eyebrow text-ink">
                 Сагс {cart ? `(${cart.itemCount})` : ''}
               </h2>
-              <button ref={closeRef} type="button" onClick={close} className="grid h-10 w-10 place-items-center hover:bg-paper-2" aria-label="Сагс хаах">
+              <button ref={closeRef} type="button" onClick={close} className="grid h-11 w-11 place-items-center hover:bg-paper-2" aria-label="Сагс хаах">
                 <X className="h-5 w-5" strokeWidth={1.5} />
               </button>
             </div>
@@ -81,7 +83,7 @@ export function CartProvider({ children, freeShippingThreshold }: { children: Re
               {note && <Alert tone="success" className="mb-4">{note}</Alert>}
               {error && <Alert tone="danger" className="mb-4">{error}</Alert>}
               {loading && !cart && (
-                <div className="flex items-center gap-2 py-10 text-sm text-stone-600">
+                <div className="flex items-center gap-2 py-10 text-[16px] text-stone-600">
                   <Spinner /> Сагсыг ачааллаж байна…
                 </div>
               )}
@@ -102,32 +104,35 @@ export function CartProvider({ children, freeShippingThreshold }: { children: Re
                     </Link>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex justify-between gap-3">
-                        <Link href={`/products/${line.productSlug}`} onClick={close} className="text-sm leading-snug hover:underline">
+                        <Link href={`/products/${line.productSlug}`} onClick={close} className="text-[16px] leading-snug hover:underline">
                           {line.productName}
                         </Link>
-                        <span className="tabular shrink-0 text-sm">{formatMoney(line.lineTotal)}</span>
+                        <span className="shrink-0 text-right text-[16px]">
+                          <span className="tabular block font-medium">{formatMoney(line.lineTotal)}</span>
+                          {line.normalPrice !== null && <NormalPrice amount={line.normalPrice * line.quantity} className="text-[16px]" />}
+                        </span>
                       </div>
-                      <p className="mt-0.5 text-xs text-stone-600">
+                      <p className="mt-0.5 text-[14.5px] text-stone-600">
                         {line.colorName} · {line.sizeLabel} · {formatMoney(line.unitPrice)}
                       </p>
-                      {line.problem && <p className="mt-1 text-xs font-medium text-danger">{line.problem}</p>}
+                      {line.problem && <p className="mt-1 text-[14.5px] font-medium text-danger">{line.problem}</p>}
                       <div className="mt-auto flex items-center justify-between pt-2">
                         <div className="flex items-center border border-stone-300">
                           <button
                             type="button"
-                            className="grid h-8 w-8 place-items-center hover:bg-paper-2 disabled:opacity-40"
+                            className="grid h-11 w-11 place-items-center hover:bg-paper-2 disabled:opacity-40"
                             onClick={() => change(line.itemId, line.quantity - 1)}
                             disabled={updating}
                             aria-label="Тоог хасах"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="tabular w-8 text-center text-sm" aria-live="polite">
+                          <span className="tabular w-8 text-center text-[16px]" aria-live="polite">
                             {line.quantity}
                           </span>
                           <button
                             type="button"
-                            className="grid h-8 w-8 place-items-center hover:bg-paper-2 disabled:opacity-40"
+                            className="grid h-11 w-11 place-items-center hover:bg-paper-2 disabled:opacity-40"
                             onClick={() => change(line.itemId, line.quantity + 1)}
                             disabled={updating || line.quantity >= Math.min(line.stock, MAX_LINE_QUANTITY)}
                             aria-label="Тоог нэмэх"
@@ -135,7 +140,7 @@ export function CartProvider({ children, freeShippingThreshold }: { children: Re
                             <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <button type="button" onClick={() => change(line.itemId, 0)} className="-my-2 -mr-2 px-2 py-2.5 text-xs text-stone-600 underline underline-offset-4 hover:text-ink" disabled={updating}>
+                        <button type="button" onClick={() => change(line.itemId, 0)} className="-my-2 -mr-2 px-2 py-2.5 text-[14.5px] text-stone-600 underline underline-offset-4 hover:text-ink" disabled={updating}>
                           Хасах
                         </button>
                       </div>
@@ -148,7 +153,7 @@ export function CartProvider({ children, freeShippingThreshold }: { children: Re
             {cart && cart.lines.length > 0 && (
               <div className="border-t border-stone-200 px-5 py-5">
                 {remaining !== null && (
-                  <p className="mb-3 text-xs text-stone-600">
+                  <p className="mb-3 text-[16.5px] text-stone-600">
                     {remaining > 0 ? (
                       <>
                         Улаанбаатарт үнэгүй хүргэлт хүртэл <span className="font-medium text-ink">{formatMoney(remaining)}</span> дутуу.
@@ -159,10 +164,10 @@ export function CartProvider({ children, freeShippingThreshold }: { children: Re
                   </p>
                 )}
                 <div className="flex items-baseline justify-between">
-                  <span className="text-sm">Барааны дүн</span>
+                  <span className="text-[16px]">Барааны дүн</span>
                   <span className="tabular text-lg">{formatMoney(cart.subtotal)}</span>
                 </div>
-                <p className="mt-1 text-xs text-stone-600">Хүргэлтийн төлбөрийг захиалах үед тооцно.</p>
+                <p className="mt-1 text-[16.5px] text-stone-600">{freeDelivery ? `${FREE_DELIVERY_LINE}.` : 'Хүргэлтийн төлбөрийг захиалах үед тооцно.'}</p>
                 <div className="mt-4 grid gap-2">
                   <Link
                     href="/checkout"
@@ -188,10 +193,10 @@ export function CartProvider({ children, freeShippingThreshold }: { children: Re
 export function CartButton({ count }: { count: number }) {
   const { open } = useCartDrawer()
   return (
-    <button type="button" onClick={() => open()} className="relative grid h-10 w-10 place-items-center hover:bg-paper-2" aria-label={`Сагс, ${count} бараа`}>
+    <button type="button" onClick={() => open()} className="relative grid h-11 w-11 place-items-center hover:bg-paper-2" aria-label={`Сагс, ${count} бараа`}>
       <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.5} />
       {count > 0 && (
-        <span className="tabular absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center bg-ink px-1 text-[10px] font-medium text-white">
+        <span className="tabular absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center bg-ink px-1 text-[12.5px] font-medium text-white">
           {count}
         </span>
       )}

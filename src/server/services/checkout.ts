@@ -20,6 +20,7 @@ import type { Database } from '@/server/db/client'
 import * as t from '@/server/db/schema'
 import { randomToken, sha256Hex } from '@/server/security/crypto'
 import { enforceRateLimit, LIMITS } from '@/server/security/rate-limit'
+import { getVisitorPrices } from './demo-prices'
 import { applyStockChange } from './inventory'
 
 export interface PlacedOrder {
@@ -117,6 +118,8 @@ export async function createOrderInTx(tx: Database, ctx: ServiceContext, args: C
     .where(inArray(t.productVariants.id, variantIds))
   const byId = new Map(locked.map((v) => [v.id, v]))
 
+  const ownPrices = await getVisitorPrices(tx, visitorKey)
+
   const problems: string[] = []
   const lines = items.map((item) => {
     const v = byId.get(item.variantId)
@@ -129,7 +132,7 @@ export async function createOrderInTx(tx: Database, ctx: ServiceContext, args: C
       problems.push(v.stock === 0 ? `${label} дууссан байна.` : `${label}: үлдэгдэл ${v.stock} ширхэг байна.`)
       return null
     }
-    const unitPrice = variantPrice(v.basePrice, v.priceOverride)
+    const unitPrice = ownPrices.get(v.productId) ?? variantPrice(v.basePrice, v.priceOverride)
     return { variant: v, quantity: item.quantity, unitPrice, lineTotal: unitPrice * item.quantity }
   })
   if (problems.length > 0) {

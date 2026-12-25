@@ -8,18 +8,20 @@ import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/feedback'
 import { AVAILABILITY_LABELS, MAX_LINE_QUANTITY, sizeLabel, variantAvailability } from '@/lib/catalog'
 import { cn } from '@/lib/cn'
-import { formatMoney } from '@/lib/money'
+import { FREE_DELIVERY_LINE, SAMPLE_SHOP_LINE } from '@/lib/test-shop'
 import { addToCartAction } from '@/server/actions/store'
 import { useCartDrawer } from './cart-drawer'
+import { ProductPrice } from './price'
 import { WishlistButton } from './wishlist'
 
 export interface ViewProduct {
   slug: string
   name: string
   basePrice: number
+  normalPrice: number | null
   colors: { id: string; code: string; name: string; hex: string }[]
   images: { id: string; url: string; alt: string; colorId: string | null }[]
-  variants: { id: string; colorId: string; size: string; sku: string; price: number; isActive: boolean }[]
+  variants: { id: string; colorId: string; size: string; sku: string; price: number; normalPrice: number | null; isActive: boolean }[]
   sizes: string[]
 }
 
@@ -49,7 +51,7 @@ function Lightbox({ images, index, onClose }: { images: ViewProduct['images']; i
   return (
     <div className="fixed inset-0 z-[70] flex flex-col bg-paper" role="dialog" aria-modal="true" aria-label="Зураг томруулах">
       <div className="flex h-14 items-center justify-between px-4">
-        <span className="tabular text-[12px] text-stone-600">
+        <span className="tabular text-[14.5px] text-stone-600">
           {current + 1} / {images.length}
         </span>
         <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center hover:bg-paper-2" aria-label="Хаах" autoFocus>
@@ -96,11 +98,14 @@ export function ProductView({
   product,
   stock,
   initialColor,
+  freeDelivery,
   info,
 }: {
   product: ViewProduct
   stock: LiveStock
   initialColor?: string | null
+  /** Every delivery option costs nothing while the shop is being tried. */
+  freeDelivery: boolean
   info: React.ReactNode
 }) {
   const router = useRouter()
@@ -177,9 +182,9 @@ export function ProductView({
       <div>
         <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory overflow-x-auto sm:mx-0 lg:hidden">
           {images.map((img, i) => (
-            <button key={img.id} type="button" onClick={() => setLightbox(i)} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-bone" aria-label={`${img.alt} — томруулах`}>
+            <button key={img.id} type="button" onClick={() => setLightbox(i)} className="relative aspect-[5/6] w-full shrink-0 snap-center bg-bone" aria-label={`${img.alt} — томруулах`}>
               <Image src={img.url} alt={img.alt} fill sizes="(min-width: 640px) 100vw, 70vw" preload={i === 0} className="object-cover" />
-              <span className="tabular absolute bottom-3 right-3 bg-paper/85 px-2 py-0.5 text-[11px]">
+              <span className="tabular absolute bottom-3 right-3 bg-paper/85 px-2 py-0.5 text-[13.5px]">
                 {i + 1} / {images.length}
               </span>
             </button>
@@ -214,12 +219,10 @@ export function ProductView({
           <h1 className="display text-[34px] leading-tight sm:text-[40px]">{product.name}</h1>
           <WishlistButton slug={product.slug} name={product.name} className="mt-1 shrink-0 border border-stone-300" />
         </div>
-        <p className="tabular mt-3 text-xl">
-          {variant ? formatMoney(variant.price) : minPrice === maxPrice ? formatMoney(minPrice) : `${formatMoney(minPrice)} – ${formatMoney(maxPrice)}`}
-        </p>
+        <ProductPrice min={variant?.price ?? minPrice} max={variant?.price ?? maxPrice} normalPrice={variant?.normalPrice ?? product.normalPrice} />
 
         <div className="mt-8">
-          <p className="text-[13px]">
+          <p className="text-[15.5px]">
             <span className="text-stone-600">Өнгө:</span> <span className="font-medium">{color?.name}</span>
           </p>
           <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Өнгө сонгох">
@@ -245,7 +248,7 @@ export function ProductView({
         </div>
 
         <div ref={sizesRef} className="mt-7">
-          <div className="flex items-center justify-between text-[13px]">
+          <div className="flex items-center justify-between text-[15.5px]">
             <p>
               <span className="text-stone-600">Хэмжээ:</span> <span className={cn('font-medium', needSize && 'text-danger')}>{size ? sizeLabel(size) : 'сонгоно уу'}</span>
             </p>
@@ -273,7 +276,7 @@ export function ProductView({
                     setError(null)
                   }}
                   className={cn(
-                    'relative h-11 border text-[13px] transition',
+                    'relative h-11 border text-[15.5px] transition',
                     size === s ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink',
                     out && size !== s && 'text-stone-400 line-through decoration-stone-400',
                   )}
@@ -284,7 +287,7 @@ export function ProductView({
               )
             })}
           </div>
-          <p className="mt-3 min-h-5 text-[13px]" aria-live="polite">
+          <p className="mt-3 min-h-5 text-[15.5px]" aria-live="polite">
             {!size && (
               <span className="text-stone-600">
                 Хэмжээгээ сонгоход үлдэгдэл харагдана.
@@ -335,6 +338,10 @@ export function ProductView({
           </Button>
         </div>
         {error && <Alert tone="danger" className="mt-4">{error}</Alert>}
+        <div className="mt-5 space-y-1 text-[16px] leading-relaxed text-stone-600">
+          {freeDelivery && <p>{FREE_DELIVERY_LINE}.</p>}
+          <p>{SAMPLE_SHOP_LINE}</p>
+        </div>
 
         <div className="mt-8 border-t border-stone-200">{info}</div>
       </div>

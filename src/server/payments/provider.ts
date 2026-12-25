@@ -10,11 +10,18 @@ export interface CreateInvoiceInput {
   callbackUrl: string
 }
 
+export interface PayLink {
+  name: string
+  link: string
+  logo?: string | null
+}
+
 export interface ProviderInvoice {
   providerInvoiceId: string
   qrText: string | null
   qrImage: string | null
-  deeplinks: { name: string; link: string }[]
+  /** Bank apps that can pay the invoice on a phone. */
+  deeplinks: PayLink[]
 }
 
 export interface ProviderCheck {
@@ -27,7 +34,8 @@ export type PaymentMode = 'mock' | 'sandbox' | 'production'
 export interface OnlinePaymentProvider {
   readonly mode: PaymentMode
   createInvoice(input: CreateInvoiceInput): Promise<ProviderInvoice>
-  checkInvoice(providerInvoiceId: string): Promise<ProviderCheck>
+  /** `amount` is what the order asked for; a provider that only answers yes or no needs it. */
+  checkInvoice(providerInvoiceId: string, amount?: number): Promise<ProviderCheck>
   cancelInvoice(providerInvoiceId: string): Promise<void>
 }
 

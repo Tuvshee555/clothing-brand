@@ -16,7 +16,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader
         title="Харилцагч"
-        description={actor.role === 'demo' ? 'Жишээ харилцагчид болон таны демо захиалгын мэдээлэл. Бусад зочны мэдээлэл харагдахгүй.' : 'Захиалга хийсэн бүх харилцагч.'}
+        description={actor.role === 'demo' ? 'Таны захиалга болон жишээ худалдан авагчид. Өөр зочны мэдээлэл харагдахгүй.' : 'Захиалга хийсэн бүх харилцагч.'}
       />
       <div className="mb-4">
         <AdminSearch placeholder="Нэр эсвэл утас…" />
@@ -45,7 +45,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 </Td>
                 <Td className="text-stone-600">
                   {formatPhone(c.phone)}
-                  {c.email && <span className="block text-[12px]">{c.email}</span>}
+                  {c.email && <span className="block text-[14px]">{c.email}</span>}
                 </Td>
                 <Td className="tabular text-right">{c.orders}</Td>
                 <Td className="tabular text-right font-medium">{formatMoney(c.spent)}</Td>

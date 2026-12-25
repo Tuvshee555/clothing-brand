@@ -39,7 +39,7 @@ export function TestChat({ initial }: { initial: ChatView | null }) {
   return (
     <div className="flex h-[min(680px,75dvh)] flex-col overflow-hidden rounded-xl border border-stone-200 bg-paper">
       <div className="flex items-center justify-between gap-2 border-b border-stone-200 bg-white px-4 py-2.5">
-        <p className="text-[12.5px] text-stone-600">Туршилтын чат · захиалга үүсэхгүй, үлдэгдэл өөрчлөгдөхгүй</p>
+        <p className="text-[14.5px] text-stone-600">Туршилтын чат · захиалга үүсэхгүй, үлдэгдэл өөрчлөгдөхгүй</p>
         <AButton
           size="sm"
           variant="ghost"
@@ -62,7 +62,7 @@ export function TestChat({ initial }: { initial: ChatView | null }) {
         }}
       >
         {error && (
-          <p role="alert" className="mb-2 text-[12px] text-danger">
+          <p role="alert" className="mb-2 text-[14px] text-danger">
             {error}
           </p>
         )}

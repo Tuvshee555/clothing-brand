@@ -18,31 +18,25 @@ test('shopper: variant stock → cart → checkout → simulated QPay → demo a
   await page.getByRole('button', { name: 'Сагсанд нэмэх' }).click()
   const drawer = page.getByRole('dialog', { name: /Сагс/ })
   await expect(drawer.getByText('Оверсайз hoodie', { exact: true })).toBeVisible()
-  await expect(drawer.getByText('219,000₮').first()).toBeVisible()
+  await expect(drawer.getByText('200₮', { exact: true }).first()).toBeVisible()
   await drawer.getByRole('link', { name: 'Захиалах', exact: true }).click()
 
   await expect(page).toHaveURL(/\/checkout$/)
-  // The whole store is labelled a demo in the announcement bar; checkout itself reads like a real one.
   await expect(page.getByText('Жишээ сайт', { exact: true }).first()).toBeAttached()
-  // Every missing field is listed at once (the server enforces the same rules).
-  const submit = page.getByRole('button', { name: /^Захиалах · / })
-  await submit.click()
-  await expect(page.getByRole('alert').first()).toBeVisible()
-  await page.getByRole('button', { name: 'Жишээ мэдээллээр бөглөх' }).click()
-  await submit.click()
+  // The test person is there from the first paint: one press places the order.
+  await expect(page.getByLabel('Нэр')).toHaveValue('Болд (туршилт)')
+  await page.getByRole('button', { name: /^Захиалах · 200₮/ }).filter({ visible: true }).click()
 
   await expect(page).toHaveURL(/\/orders\/MN-\d+/, { timeout: 30_000 })
-  await expect(page.getByRole('heading', { name: 'Төлбөрөө хийнэ үү' })).toBeVisible()
-  // A real, scannable QR (it only opens the agency's demo page) and bank buttons, as on a QPay invoice.
-  await expect(page.getByRole('img', { name: 'QPay QR код' })).toBeVisible()
+  await expect(page.getByText('Жишээ төлбөр, мөнгө шилжихгүй')).toBeVisible()
   await page.getByRole('button', { name: 'Хаан банк' }).click()
-  await expect(page.getByText('QPay төлбөр баталгаажлаа. Демо: бодит мөнгө шилжээгүй.')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('heading', { name: 'Төлбөр орлоо' })).toBeVisible({ timeout: 20_000 })
 
   // The order is now in the (demo) admin — reserved stock shows in the ledger.
-  await page.getByRole('button', { name: /Удирдлагын самбарт харах/ }).click()
+  await page.getByRole('link', { name: /Админ дээр яаж ирснийг үзэх/ }).click()
   await expect(page).toHaveURL(/\/admin\/orders\/[0-9a-f-]{36}/, { timeout: 30_000 })
   await expect(page.getByText('Захиалгад нөөцөлсөн')).toBeVisible()
-  await expect(page.getByText(`→ ${before - 1}`)).toBeVisible()
+  await expect(page.getByText(`үлдсэн ${before - 1}`, { exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: 'Бэлтгэж эхлэх' }).click()
   await expect(page.getByText('Төлөв шинэчлэгдлээ.')).toBeVisible()
@@ -50,7 +44,7 @@ test('shopper: variant stock → cart → checkout → simulated QPay → demo a
   await page.getByLabel('Цуцлах шалтгаан').fill('E2E: үлдэгдэл буцах эсэхийг шалгав')
   await page.getByRole('button', { name: 'Захиалга цуцлах' }).click()
   await expect(page.getByText('Цуцлагдсан захиалгаас буцсан')).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByText(`→ ${before}`)).toBeVisible()
+  await expect(page.getByText(`үлдсэн ${before}`, { exact: true })).toBeVisible()
 })
 
 test('catalogue filters by colour, size and stock on the same variant', async ({ page }) => {
@@ -65,24 +59,34 @@ test('catalogue filters by colour, size and stock on the same variant', async ({
 
 test('assistant answers stock questions from the database', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Худалдааны туслах нээх' }).click()
+  await page.getByRole('button', { name: 'Чатбот нээх' }).click()
   await page.getByLabel('Асуулт').fill('Хар hoodie L размер байгаа юу?')
   await page.getByRole('button', { name: 'Илгээх' }).click()
   await expect(page.getByLabel('Худалдааны туслах').getByText(/Хар \/ L.*(?:ширхэг|дууссан)/)).toBeVisible({ timeout: 30_000 })
 })
 
-test('admin is closed to anonymous visitors and read-only for the public demo', async ({ page }) => {
-  await page.goto('/admin/orders')
-  await expect(page).toHaveURL(/\/admin\/login/)
-  await page.getByRole('button', { name: 'Демо горимоор нэвтрэх' }).click()
-  await expect(page).toHaveURL(/\/admin\/orders/)
+test('the demo admin opens without a login form and changes a price for this browser only', async ({ page, browser }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Админыг үзэх' }).first().click()
+  await expect(page).toHaveURL(/\/admin$/)
   await page.goto('/admin/products')
-  await page.getByRole('link', { name: /Ноолууран свитер/ }).click()
-  await expect(page.getByText(/Демо горимд энэ үйлдэл хаалттай/)).toBeVisible()
+  await page.getByRole('link', { name: /Ноолууран свитер/ }).filter({ visible: true }).first().click()
   await expect(page.locator('#p-name')).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Хадгалах' })).toBeDisabled()
+  await page.locator('#demo-price').fill('120')
+  await page.getByRole('button', { name: 'Хадгалах' }).first().click()
+  await page.getByRole('link', { name: /Сайт дээр харах/ }).click()
+  await expect(page.getByText('120₮', { exact: true })).toBeVisible()
+  // Another visitor still sees the shop's own price.
+  const other = await (await browser.newContext()).newPage()
+  await other.goto(page.url())
+  await expect(other.getByText('300₮', { exact: true }).first()).toBeVisible()
   await page.goto('/admin/settings')
-  await expect(page.getByText('Демо горимд тохиргоог зөвхөн харна.')).toBeVisible()
+  await expect(page.getByText('Жишээ админд тохиргоог зөвхөн харна.')).toBeVisible()
+})
+
+test('?chat=1 opens the page with the assistant already open', async ({ page }) => {
+  await page.goto('/?chat=1')
+  await expect(page.getByRole('region', { name: 'Худалдааны туслах' })).toBeVisible()
 })
 
 test('mobile: menu, product page and cart work at phone width @mobile', async ({ page }) => {

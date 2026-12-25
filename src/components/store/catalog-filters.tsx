@@ -46,10 +46,10 @@ function Dropdown({ label, count, children }: { label: string; count?: number; c
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={cn('flex h-10 items-center gap-2 border px-4 text-[12.5px] transition', open || count ? 'border-ink' : 'border-stone-300 hover:border-ink')}
+        className={cn('flex h-10 items-center gap-2 border px-4 text-[15px] transition', open || count ? 'border-ink' : 'border-stone-300 hover:border-ink')}
       >
         {label}
-        {!!count && <span className="tabular bg-ink px-1.5 text-[10px] text-white">{count}</span>}
+        {!!count && <span className="tabular bg-ink px-1.5 text-[12.5px] text-white">{count}</span>}
         <ChevronDown className={cn('h-3.5 w-3.5 transition', open && 'rotate-180')} />
       </button>
       {open && <div className="absolute left-0 top-full z-30 mt-1 min-w-56 border border-stone-300 bg-paper p-4 shadow-xl">{children}</div>}
@@ -68,7 +68,7 @@ function SizeOptions({ sizes, state, apply }: { sizes: string[]; state: FilterSt
             type="button"
             aria-pressed={on}
             onClick={() => apply({ sizes: on ? state.sizes.filter((x) => x !== s) : [...state.sizes, s] })}
-            className={cn('h-9 border px-2 text-[12px]', on ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}
+            className={cn('h-9 border px-2 text-[14.5px]', on ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}
           >
             {sizeLabel(s)}
           </button>
@@ -89,7 +89,7 @@ function ColorOptions({ colors, state, apply }: { colors: ColorFamily[]; state: 
             type="button"
             aria-pressed={on}
             onClick={() => apply({ colors: on ? state.colors.filter((x) => x !== c) : [...state.colors, c] })}
-            className="flex items-center gap-2.5 px-1 py-1.5 text-left text-[13px] hover:bg-paper-2"
+            className="flex items-center gap-2.5 px-1 py-1.5 text-left text-[15.5px] hover:bg-paper-2"
           >
             <span className="grid h-4 w-4 place-items-center border border-stone-400" style={{ backgroundColor: COLOR_FAMILIES[c].hex }}>
               {on && <Check className={cn('h-3 w-3', c === 'white' || c === 'beige' ? 'text-ink' : 'text-white')} />}
@@ -113,7 +113,7 @@ function PriceOptions({ state, apply }: { state: FilterState; apply: (p: Partial
             type="button"
             aria-pressed={on}
             onClick={() => apply({ price: on ? null : b.key })}
-            className={cn('flex w-full items-center justify-between px-1 py-1.5 text-left text-[13px] hover:bg-paper-2', on && 'font-medium')}
+            className={cn('flex w-full items-center justify-between px-1 py-1.5 text-left text-[15.5px] hover:bg-paper-2', on && 'font-medium')}
           >
             {b.label}
             {on && <Check className="h-3.5 w-3.5" />}
@@ -155,20 +155,20 @@ export function CatalogFilters({ facets, state, resultCount }: { facets: { sizes
             type="button"
             aria-pressed={state.inStockOnly}
             onClick={() => apply({ inStockOnly: !state.inStockOnly })}
-            className={cn('flex h-10 items-center gap-2 border px-4 text-[12.5px]', state.inStockOnly ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}
+            className={cn('flex h-10 items-center gap-2 border px-4 text-[15px]', state.inStockOnly ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}
           >
             Бэлэн байгаа
           </button>
         </div>
-        <button type="button" onClick={() => setSheet(true)} className="flex h-10 items-center gap-2 border border-stone-300 px-4 text-[12.5px] md:hidden">
+        <button type="button" onClick={() => setSheet(true)} className="flex h-10 items-center gap-2 border border-stone-300 px-4 text-[15px] md:hidden">
           <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} /> Шүүлтүүр {activeCount > 0 && `(${activeCount})`}
         </button>
-        <label className="flex items-center gap-2 text-[12.5px]">
+        <label className="flex items-center gap-2 text-[15px]">
           <span className="hidden text-stone-600 sm:inline">Эрэмбэ</span>
           <select
             value={state.sort}
             onChange={(e) => apply({ sort: e.target.value as SortKey })}
-            className="h-10 border border-stone-300 bg-paper px-3 text-[12.5px] hover:border-ink focus:border-ink focus:outline-none"
+            className="h-10 border border-stone-300 bg-paper px-3 text-[15px] hover:border-ink focus:border-ink focus:outline-none"
             aria-label="Эрэмбэлэх"
           >
             {Object.entries(SORT_OPTIONS).map(([value, label]) => (
@@ -183,12 +183,12 @@ export function CatalogFilters({ facets, state, resultCount }: { facets: { sizes
       {chips.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {chips.map((c) => (
-            <button key={c.key} type="button" onClick={c.remove} className="flex items-center gap-1.5 bg-paper-2 px-3 py-1.5 text-[12px] hover:bg-bone">
+            <button key={c.key} type="button" onClick={c.remove} className="flex items-center gap-1.5 bg-paper-2 px-3 py-1.5 text-[14.5px] hover:bg-bone">
               {c.label} <X className="h-3 w-3" />
             </button>
           ))}
           {activeCount > 0 && (
-            <button type="button" onClick={clear} className="px-2 text-[12px] text-stone-600 underline underline-offset-4 hover:text-ink">
+            <button type="button" onClick={clear} className="px-2 text-[14.5px] text-stone-600 underline underline-offset-4 hover:text-ink">
               Бүгдийг арилгах
             </button>
           )}
@@ -207,27 +207,27 @@ export function CatalogFilters({ facets, state, resultCount }: { facets: { sizes
             </div>
             <div className="space-y-7 px-5 py-6">
               <div>
-                <p className="mb-3 text-sm font-medium">Хэмжээ</p>
+                <p className="mb-3 text-[16px] font-medium">Хэмжээ</p>
                 <SizeOptions sizes={facets.sizes} state={state} apply={apply} />
               </div>
               <div>
-                <p className="mb-3 text-sm font-medium">Өнгө</p>
+                <p className="mb-3 text-[16px] font-medium">Өнгө</p>
                 <ColorOptions colors={facets.colors} state={state} apply={apply} />
               </div>
               <div>
-                <p className="mb-3 text-sm font-medium">Үнэ</p>
+                <p className="mb-3 text-[16px] font-medium">Үнэ</p>
                 <PriceOptions state={state} apply={apply} />
               </div>
-              <label className="flex items-center gap-3 text-sm">
+              <label className="flex items-center gap-3 text-[16px]">
                 <input type="checkbox" checked={state.inStockOnly} onChange={() => apply({ inStockOnly: !state.inStockOnly })} className="h-4 w-4 accent-ink" />
                 Зөвхөн бэлэн байгаа бараа
               </label>
             </div>
             <div className="sticky bottom-0 grid grid-cols-2 gap-2 border-t border-stone-200 bg-paper p-4">
-              <button type="button" onClick={clear} className="h-12 border border-ink text-[12px] uppercase tracking-[0.12em]">
+              <button type="button" onClick={clear} className="h-12 border border-ink text-[14.5px] uppercase tracking-[0.12em]">
                 Арилгах
               </button>
-              <button type="button" onClick={() => setSheet(false)} className="h-12 bg-ink text-[12px] uppercase tracking-[0.12em] text-white">
+              <button type="button" onClick={() => setSheet(false)} className="h-12 bg-ink text-[14.5px] uppercase tracking-[0.12em] text-white">
                 {pending ? 'Шүүж байна…' : `${resultCount} бараа харах`}
               </button>
             </div>

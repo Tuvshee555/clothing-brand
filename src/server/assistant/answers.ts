@@ -286,6 +286,9 @@ export function stockAnswer(tc: ToolContext, p: CatalogProduct, u: Understood, f
   }
 }
 
+/** " (туршилтын үнэ, үндсэн үнэ нь 219,000₮)" when the product sells at a test price. */
+const testNote = (tc: ToolContext, p: CatalogProduct) => (p.normalPrice ? tx(tc, ` (туршилтын үнэ, үндсэн үнэ нь ${money(p.normalPrice)})`, ` (test price; normally ${money(p.normalPrice)})`) : '')
+
 /** Price, with per-size prices when larger sizes cost more. */
 export function priceAnswer(tc: ToolContext, p: CatalogProduct, u: Understood, focus: Focus | null | undefined, now: number): Answer {
   const q = variantQuery(p, u, focus)
@@ -294,9 +297,9 @@ export function priceAnswer(tc: ToolContext, p: CatalogProduct, u: Understood, f
   let text: string
   if (q.sizes.length === 1 && active.some((v) => v.size === q.sizes[0])) {
     const v = active.find((x) => x.size === q.sizes[0] && (q.colors.length !== 1 || x.colorId === q.colors[0].id)) ?? active.find((x) => x.size === q.sizes[0])!
-    text = tx(tc, `${quote(p)} — ${sizeLabel(v.size)} хэмжээ: **${money(v.price)}**.`, `${quote(p)} — size ${sz(v.size)}: **${money(v.price)}**.`)
+    text = tx(tc, `${quote(p)} — ${sizeLabel(v.size)} хэмжээ: **${money(v.price)}**${testNote(tc, p)}.`, `${quote(p)} — size ${sz(v.size)}: **${money(v.price)}**${testNote(tc, p)}.`)
   } else if (p.minPrice === p.maxPrice) {
-    text = `${quote(p)} — **${money(p.minPrice)}**.`
+    text = `${quote(p)} — **${money(p.minPrice)}**${testNote(tc, p)}.`
   } else {
     const byPrice = new Map<number, string[]>()
     for (const v of active) {
@@ -587,11 +590,11 @@ const SHIPPING_ETA_EN: Record<string, string> = { 'Ажлын 1–2 өдөр': '
 function shippingLines(tc: ToolContext, withEta: boolean): string[] {
   const en = isEn(tc)
   return tc.shipping.map((m) => {
-    const name = en ? (SHIPPING_NAMES_EN[m.code] ?? m.name) : m.name
+    const name = (en ? (SHIPPING_NAMES_EN[m.code] ?? m.name) : m.name).replace(' — ', ', ')
     const eta = en ? (SHIPPING_ETA_EN[m.eta] ?? m.eta) : m.eta
     const fee = m.fee === 0 ? tx(tc, 'үнэгүй', 'free') : money(m.fee)
     const free = m.freeThreshold ? tx(tc, ` (${money(m.freeThreshold)}-өөс дээш захиалгад үнэгүй)`, ` (free for orders over ${money(m.freeThreshold)})`) : ''
-    return withEta ? `- **${name}** — ${eta}; ${fee}${free}` : `- **${name}** — ${fee}${free}, ${eta}`
+    return withEta ? `- **${name}**: ${eta}; ${fee}${free}` : `- **${name}**: ${fee}${free}, ${eta}`
   })
 }
 
@@ -614,7 +617,7 @@ const POLICY_EN: Record<'returns' | 'exchange' | 'payment' | 'privacy', string[]
   payment: [
     'QPay: after the order is created, a QPay invoice appears and you pay by scanning it in your banking app.',
     'Pay on delivery: pay in cash or by card when you receive the goods.',
-    'Demo note: QPay runs in simulation mode in this store. No real invoice is created, no money moves and no card or account is charged.',
+    'Demo note: goods cost 50–500₮ here. The payment page says plainly whether the payment is a sample or real, and you can always go on without paying.',
   ],
   privacy: [
     'The name, phone number and address you enter in an order are used only to fulfil that order.',
@@ -627,8 +630,8 @@ export function policyAnswer(tc: ToolContext, topic: PolicyTopic): Answer {
   const en = isEn(tc)
   const demo = (key: 'delivery' | 'payment' | 'returns') =>
     en
-      ? ({ delivery: 'Demo note: this is a portfolio demo store, so nothing is really delivered.', payment: 'Demo note: payment is simulated and no money moves.', returns: '' } as const)[key]
-      : paragraphs(tc.policies[key].body).find((p) => p.startsWith('Демо')) ?? ''
+      ? ({ delivery: 'Demo note: this is a portfolio demo store, so nothing is really delivered.', payment: 'Demo note: the payment page says plainly whether the payment is a sample or real, and you can go on without paying.', returns: '' } as const)[key]
+      : paragraphs(tc.policies[key].body).find((p) => /^(?:Демо|Жишээ)/.test(p)) ?? ''
   const title = (key: keyof typeof POLICY_SLUGS) => (en ? (POLICY_TITLES_EN[key] ?? tc.policies[key].title) : tc.policies[key].title)
   const more = tx(tc, 'Дэлгэрэнгүй', 'Details')
   switch (topic) {
@@ -717,15 +720,15 @@ export function policyAnswer(tc: ToolContext, topic: PolicyTopic): Answer {
         ...base,
         text: en
           ? `This is a portfolio demo store, so there is no real phone, address or shop. Example contact email: **${tc.info.contactEmail}** (${tc.info.contactHours}). If you need a person, write "talk to a person" and this chat is handed over to staff.`
-          : `Энэ бол портфолио демо дэлгүүр тул бодит утас, хаяг, дэлгүүр байхгүй. Жишээ холбоо барих хаяг: **${tc.info.contactEmail}** (${tc.info.contactHours}). Хүн хэрэгтэй бол «ажилтантай холбогдох» гэж бичээрэй — яриаг ажилтанд шилжүүлнэ.`,
+          : `Энэ бол жишээ дэлгүүр тул жинхэнэ утас, хаяг, салбар байхгүй. Жишээ и-мэйл: **${tc.info.contactEmail}** (${tc.info.contactHours}). Хүн хэрэгтэй бол «ажилтантай холбогдох» гэж бичээрэй — яриаг ажилтанд шилжүүлнэ.`,
         suggestions: [tx(tc, 'Ажилтантай холбогдох', 'Talk to a person'), tx(tc, 'Хүргэлт хэд хоног вэ?', 'How many days is delivery?')],
       }
     case 'about':
       return {
         ...base,
         text: en
-          ? `${tc.info.storeName} is a fictional clothing brand made for the Ursgal Digital portfolio — not a registered company. The products, prices and stock are sample data, but the shop catalogue, ordering and inventory system really work. Payment is a simulation and no money moves.`
-          : `${tc.info.storeName} бол Ursgal Digital-ын портфолиод зориулсан зохиомол хувцасны брэнд — бүртгэлтэй компани биш. Бараа, үнэ, үлдэгдэл нь жишээ өгөгдөл боловч дэлгүүрийн сан, захиалга, үлдэгдлийн систем бодитоор ажилладаг. Төлбөр симуляц, мөнгө шилжихгүй.`,
+          ? `${tc.info.storeName} is a fictional clothing brand made for the Ursgal Digital portfolio — not a registered company. The products, prices and stock are sample data, but the shop catalogue, ordering and inventory system really work. Try an order at the test prices.`
+          : `${tc.info.storeName} бол Ursgal Digital-ын хийсэн жишээ дэлгүүр, жинхэнэ компани биш. Бараа, үнэ нь зохиомол ч захиалга, үлдэгдэл, админ нь үнэхээр ажилладаг. Туршилтын үнээр захиалаад үзээрэй.`,
         suggestions: [tx(tc, 'Ямар бараа байна?', 'What do you sell?'), tx(tc, 'Яаж захиалах вэ?', 'How do I order?')],
       }
   }

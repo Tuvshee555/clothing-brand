@@ -1,6 +1,7 @@
 import 'server-only'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
+import { adminDemoHref } from '@/lib/admin-link'
 import { hasPermission, type Permission } from '@/lib/roles'
 import { ERR, type Actor } from '@/server/context'
 import { getSessionUser } from './session'
@@ -22,7 +23,8 @@ export const getActor = cache(async (): Promise<Actor | null> => {
 
 export async function requireAdminPage(next: string, permission?: Permission): Promise<Actor> {
   const actor = await getActor()
-  if (!actor) redirect(`/admin/login?next=${encodeURIComponent(next)}`)
+  // This is a public sample shop: anyone who opens an admin address looks around as the demo visitor.
+  if (!actor) redirect(adminDemoHref(next))
   if (permission && !hasPermission(actor.role, permission)) redirect('/admin?denied=1')
   return actor
 }

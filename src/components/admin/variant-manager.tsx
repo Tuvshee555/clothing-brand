@@ -32,9 +32,9 @@ function VariantEditor({ variant, basePrice, readOnly, canAdjust, label }: { var
   const dirty = sku !== variant.sku || price !== (variant.priceOverride ? String(variant.priceOverride) : '') || threshold !== String(variant.lowStockThreshold) || active !== variant.isActive
   return (
     <tr className="border-t border-stone-100 align-middle">
-      <td className="px-3 py-2 text-[13px] font-medium">{sizeLabel(variant.size)}</td>
+      <td className="px-3 py-2 text-[15px] font-medium">{sizeLabel(variant.size)}</td>
       <td className="px-3 py-2">
-        <input className={`${ainput} h-8 font-mono text-[12px]`} value={sku} onChange={(e) => setSku(e.target.value.toUpperCase())} disabled={readOnly} aria-label={`${label} SKU`} />
+        <input className={`${ainput} h-8 font-mono text-[14px]`} value={sku} onChange={(e) => setSku(e.target.value.toUpperCase())} disabled={readOnly} aria-label={`${label} SKU`} />
       </td>
       <td className="px-3 py-2">
         <input
@@ -51,7 +51,7 @@ function VariantEditor({ variant, basePrice, readOnly, canAdjust, label }: { var
         <input className={`${ainput} h-8 w-16`} inputMode="numeric" value={threshold} onChange={(e) => setThreshold(e.target.value.replace(/[^\d]/g, ''))} disabled={readOnly} aria-label={`${label} доод хязгаар`} />
       </td>
       <td className="px-3 py-2">
-        <label className="flex items-center gap-1.5 text-[12.5px]">
+        <label className="flex items-center gap-1.5 text-[14.5px]">
           <input type="checkbox" className="h-4 w-4 accent-ink" checked={active} onChange={(e) => setActive(e.target.checked)} disabled={readOnly} /> Идэвхтэй
         </label>
       </td>
@@ -79,7 +79,7 @@ function VariantEditor({ variant, basePrice, readOnly, canAdjust, label }: { var
             <StockAdjust variantId={variant.id} stock={variant.stock} disabled={!canAdjust} label={label} />
           </div>
         </div>
-        {error && <p className="mt-1 text-[11.5px] text-danger">{error}</p>}
+        {error && <p className="mt-1 text-[13.5px] text-danger">{error}</p>}
       </td>
     </tr>
   )
@@ -112,13 +112,13 @@ export function VariantManager({
 
   return (
     <div className="space-y-5">
-      {colors.length === 0 && <p className="text-[13px] text-stone-600">Эхлээд өнгө нэмнэ үү. Өнгө бүрт хэмжээ нэмэхэд хувилбар (SKU, үлдэгдэл) үүснэ.</p>}
+      {colors.length === 0 && <p className="text-[15px] text-stone-600">Эхлээд өнгө нэмнэ үү. Өнгө бүрт хэмжээ нэмэхэд хувилбар (SKU, үлдэгдэл) үүснэ.</p>}
       {colors.map((c) => {
         const rows = variants.filter((v) => v.colorId === c.id)
         return (
           <div key={c.id} className="overflow-hidden rounded-lg border border-stone-200">
             <div className="flex items-center justify-between gap-3 bg-paper px-3 py-2">
-              <p className="flex items-center gap-2 text-[13px] font-medium">
+              <p className="flex items-center gap-2 text-[15px] font-medium">
                 <span className="h-4 w-4 rounded border border-black/10" style={{ backgroundColor: c.hex }} /> {c.name}
                 <span className="font-normal text-stone-500">· {rows.length} хэмжээ · {rows.reduce((s, r) => s + r.stock, 0)} ширхэг</span>
               </p>
@@ -154,13 +154,13 @@ export function VariantManager({
                 }}
               >
                 <div>
-                  <label className="mb-1 block text-[12px] font-medium" htmlFor={`sizes-${c.id}`}>
+                  <label className="mb-1 block text-[14px] font-medium" htmlFor={`sizes-${c.id}`}>
                     Хэмжээнүүд
                   </label>
                   <input id={`sizes-${c.id}`} className={`${ainput} w-56`} value={sizes} onChange={(e) => setSizes(e.target.value)} placeholder="S, M, L, XL" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[12px] font-medium" htmlFor={`stock-${c.id}`}>
+                  <label className="mb-1 block text-[14px] font-medium" htmlFor={`stock-${c.id}`}>
                     Эхний үлдэгдэл (тус бүр)
                   </label>
                   <input id={`stock-${c.id}`} inputMode="numeric" className={`${ainput} w-28`} value={initialStock} onChange={(e) => setInitialStock(e.target.value.replace(/[^\d]/g, ''))} />
@@ -168,14 +168,14 @@ export function VariantManager({
                 <AButton type="submit" size="md" disabled={sizeAction.pending || !sizes.trim()}>
                   Нэмэх
                 </AButton>
-                {sizeAction.error && <p className="w-full text-[12px] text-danger">{sizeAction.error}</p>}
+                {sizeAction.error && <p className="w-full text-[14px] text-danger">{sizeAction.error}</p>}
               </form>
             )}
             {rows.length > 0 && (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-left">
                   <thead>
-                    <tr className="text-[11px] uppercase tracking-wide text-stone-500">
+                    <tr className="text-[13px] uppercase tracking-wide text-stone-500">
                       <th className="px-3 py-2 font-medium">Хэмжээ</th>
                       <th className="px-3 py-2 font-medium">SKU</th>
                       <th className="px-3 py-2 font-medium">Тусгай үнэ</th>
@@ -214,19 +214,19 @@ export function VariantManager({
           }}
         >
           <div>
-            <label className="mb-1 block text-[12px] font-medium" htmlFor="color-name">
+            <label className="mb-1 block text-[14px] font-medium" htmlFor="color-name">
               Шинэ өнгө
             </label>
             <input id="color-name" className={`${ainput} w-44`} value={colorName} onChange={(e) => setColorName(e.target.value)} placeholder="Жишээ: Хар хөх" />
           </div>
           <div>
-            <label className="mb-1 block text-[12px] font-medium" htmlFor="color-code">
+            <label className="mb-1 block text-[14px] font-medium" htmlFor="color-code">
               Код
             </label>
             <input id="color-code" className={`${ainput} w-32`} value={colorCode} onChange={(e) => setColorCode(e.target.value)} placeholder={slugify(colorName) || 'navy'} />
           </div>
           <div>
-            <label className="mb-1 block text-[12px] font-medium" htmlFor="color-hex">
+            <label className="mb-1 block text-[14px] font-medium" htmlFor="color-hex">
               Өнгө
             </label>
             <input id="color-hex" type="color" className="h-10 w-14 cursor-pointer rounded-lg border border-stone-300 bg-white p-1" value={colorHex} onChange={(e) => setColorHex(e.target.value)} />

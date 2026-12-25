@@ -21,32 +21,32 @@ export default async function AssistantOverviewPage() {
         title="AI чатбот"
         description="Худалдааны туслах: бараа, хувилбарын үлдэгдэл, үнэ, хүргэлтийг дэлгүүрийн сангаас уншиж хариулна, баталгаажуулсан захиалгыг үүсгэнэ, хэрэгтэй үед ажилтанд шилжүүлнэ."
         actions={
-          <Link href="/admin/assistant/try" className="inline-flex h-10 items-center rounded-lg bg-ink px-4 text-[13.5px] font-medium text-white hover:bg-charcoal">
+          <Link href="/admin/assistant/try" className="inline-flex h-10 items-center rounded-lg bg-ink px-4 text-[15.5px] font-medium text-white hover:bg-charcoal">
             Чатбот турших
           </Link>
         }
       />
       {actor.role === 'demo' && (
         <Card title="Messenger, Instagram-ийн чатбот" className="mb-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 text-[13px]">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-[15px]">
             <p className="max-w-2xl text-stone-600">
               Энэ туслах дэлгүүрийн сайт дээр ажилладаг. Facebook Page, Instagram-ийн мессеж, сэтгэгдэлд хариулдаг чатбот тусдаа самбартай: чатууд, захиалга, ботын мэдлэг, хариулж чадаагүй асуулт, тест чат.
             </p>
-            <a href={CHATBOT_ADMIN_DEMO} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-lg border border-stone-300 bg-white px-4 text-[13.5px] font-medium hover:border-ink">
+            <a href={CHATBOT_ADMIN_DEMO} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-lg border border-stone-300 bg-white px-4 text-[15.5px] font-medium hover:border-ink">
               Чатботын самбарыг үзэх ↗
             </a>
           </div>
         </Card>
       )}
-      {actor.role === 'demo' && <Notice>Демо горим: жишээ яриа болон таны энэ хөтчөөс эхлүүлсэн яриа харагдана. Дэлгүүрийн туслахаас «ажилтантай холбогдох» гэж бичээд, тэр яриаг «Ажилтанд шилжүүлэх» хэсгээс хүлээн авч үзээрэй.</Notice>}
+      {actor.role === 'demo' && <Notice>Таны чатботтой ярьсан яриа болон жишээ яриа харагдана. Дэлгүүрийн чатботод «ажилтантай холбогдох» гэж бичээд, «Ажилтанд шилжүүлэх» хэсгээс өөрөө хариулж үзээрэй.</Notice>}
 
       <Card title="Одоогийн төлөв" className="mb-4">
-        <div className="flex flex-wrap items-center gap-3 text-[13px]">
+        <div className="flex flex-wrap items-center gap-3 text-[15px]">
           <ModeBadge mode={status.mode} />
           <span>{status.reason}</span>
         </div>
         {/* AI level and spend are the owner's business; a demo visitor sees what the bot does. */}
-        <dl className={`mt-4 grid gap-4 text-[13px] ${actor.role === 'demo' ? 'sm:grid-cols-2' : 'sm:grid-cols-4'}`}>
+        <dl className={`mt-4 grid gap-4 text-[15px] ${actor.role === 'demo' ? 'sm:grid-cols-2' : 'sm:grid-cols-4'}`}>
           {actor.role !== 'demo' && (
             <>
               <div>
@@ -80,33 +80,33 @@ export default async function AssistantOverviewPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card title="Ажилтан хүлээж буй яриа" actions={<Link href="/admin/assistant/handover" className="text-[12.5px] text-stone-600 hover:text-ink">Бүгд →</Link>} padded={false}>
+        <Card title="Ажилтан хүлээж буй яриа" actions={<Link href="/admin/assistant/handover" className="text-[14.5px] text-stone-600 hover:text-ink">Бүгд →</Link>} padded={false}>
           {handovers.length === 0 ? (
-            <p className="px-5 py-6 text-[13px] text-stone-600">Одоогоор хүлээгдэж буй хүсэлт алга.</p>
+            <p className="px-5 py-6 text-[15px] text-stone-600">Одоогоор хүлээгдэж буй хүсэлт алга.</p>
           ) : (
             <ul className="divide-y divide-stone-100">
               {handovers.map((h) => (
-                <li key={h.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-[13px]">
+                <li key={h.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-[15px]">
                   <ReasonBadge reason={h.reason} />
                   <Link href={`/admin/assistant/conversations/${h.conversationId}`} className="min-w-0 flex-1 truncate hover:underline">
                     {h.question}
                   </Link>
-                  <span className="text-[12px] text-stone-500">{dateTime.format(h.createdAt)}</span>
+                  <span className="text-[14px] text-stone-500">{dateTime.format(h.createdAt)}</span>
                 </li>
               ))}
             </ul>
           )}
         </Card>
-        <Card title="Сүүлийн асуудал" actions={<Link href="/admin/assistant/problems" className="text-[12.5px] text-stone-600 hover:text-ink">Бүгд →</Link>} padded={false}>
+        <Card title="Сүүлийн асуудал" actions={<Link href="/admin/assistant/problems" className="text-[14.5px] text-stone-600 hover:text-ink">Бүгд →</Link>} padded={false}>
           {recentProblems.length === 0 ? (
-            <p className="px-5 py-6 text-[13px] text-stone-600">Сүүлийн 7 хоногт асуудал бүртгэгдээгүй.</p>
+            <p className="px-5 py-6 text-[15px] text-stone-600">Сүүлийн 7 хоногт асуудал бүртгэгдээгүй.</p>
           ) : (
             <ul className="divide-y divide-stone-100">
               {recentProblems.map((p) => (
-                <li key={p.id} className="flex items-center gap-3 px-5 py-3 text-[13px]">
+                <li key={p.id} className="flex items-center gap-3 px-5 py-3 text-[15px]">
                   <span className={p.level === 'error' ? 'text-danger' : 'text-warning'}>{p.code}</span>
                   <span className="flex-1 text-stone-600">{p.source}</span>
-                  <span className="text-[12px] text-stone-500">{dateTime.format(p.createdAt)}</span>
+                  <span className="text-[14px] text-stone-500">{dateTime.format(p.createdAt)}</span>
                 </li>
               ))}
             </ul>
@@ -118,7 +118,7 @@ export default async function AssistantOverviewPage() {
         {summary.replies === 0 ? (
           <AEmpty title="Энэ хугацаанд хариулт алга" />
         ) : (
-          <ol className="grid gap-3 text-[13px] sm:grid-cols-3 xl:grid-cols-6">
+          <ol className="grid gap-3 text-[15px] sm:grid-cols-3 xl:grid-cols-6">
             {[
               ['Барааны асуулт', f.productQuestions],
               ['Авах хүсэл', f.purchaseIntent],
@@ -128,7 +128,7 @@ export default async function AssistantOverviewPage() {
               ['Захиалга үүссэн', f.chatOrdersCreated],
             ].map(([label, n]) => (
               <li key={label as string} className="rounded-lg bg-paper px-3 py-2.5">
-                <span className="block text-[11.5px] text-stone-600">{label}</span>
+                <span className="block text-[13.5px] text-stone-600">{label}</span>
                 <span className="tabular text-[18px] font-medium">{n}</span>
               </li>
             ))}

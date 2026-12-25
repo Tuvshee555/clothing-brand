@@ -19,17 +19,17 @@ export default function CreditsPage() {
   return (
     <div className="container-page max-w-4xl pt-10 sm:pt-14">
       <h1 className="display text-[40px] sm:text-[52px]">Зургийн эх сурвалж</h1>
-      <div className="prose-store mt-6 max-w-2xl text-[15px] leading-relaxed text-charcoal">
+      <div className="prose-store mt-6 max-w-2xl text-[16.5px] leading-relaxed text-charcoal">
         <p>
-          Энэ демо дэлгүүрийн бүх гэрэл зураг Shopify-ийн <strong>Burst</strong> санд байршсан, арилжааны зориулалтаар чөлөөтэй ашиглаж, өөрчилж болох
+          Энэ жишээ дэлгүүрийн бүх гэрэл зураг Shopify-ийн <strong>Burst</strong> санд байршсан, арилжааны зориулалтаар чөлөөтэй ашиглаж, өөрчилж болох
           лицензтэй зургууд юм (Burst лиценз эсвэл CC0). Бид зургийг тайрч, хэмжээг нь өөрчилж, WebP форматаар шахсан.
         </p>
         <p>Зургууд нь бодит үйлдвэрлэсэн барааг харуулахгүй — бүтээгдэхүүн, брэнд зохиомол.</p>
       </div>
-      <p className="mt-8 text-[13.5px]">
+      <p className="mt-8 text-[16px]">
         <span className="text-stone-600">Гэрэл зурагчид:</span> {photographers.join(', ')}
       </p>
-      <table className="mt-8 w-full border-collapse text-left text-[13px]">
+      <table className="mt-8 w-full border-collapse text-left text-[15.5px]">
         <thead>
           <tr className="border-b border-stone-300">
             <th className="py-2 pr-3 font-medium">Зураг</th>

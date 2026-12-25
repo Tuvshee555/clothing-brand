@@ -130,6 +130,7 @@ export async function runDemoMaintenance(ctx: ServiceContext): Promise<Maintenan
   const carts = await ctx.db.delete(t.carts).where(lt(t.carts.expiresAt, ctx.now)).returning({ id: t.carts.id })
   report.deletedCarts = carts.length
   await pruneRateLimits(ctx.db)
+  await ctx.db.delete(t.demoPrices).where(lt(t.demoPrices.updatedAt, new Date(ctx.now.getTime() - 7 * 86_400_000)))
   await ctx.db.delete(t.sessions).where(lt(t.sessions.expiresAt, ctx.now))
   return report
 }

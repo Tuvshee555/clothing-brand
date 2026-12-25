@@ -10,7 +10,7 @@ import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm'
 import { cacheLife, cacheTag } from 'next/cache'
 import { compareSizes } from '@/lib/catalog'
 import type { CatalogProduct } from '@/lib/catalog-filter'
-import { variantPrice } from '@/lib/money'
+import { crossedOutPrice, variantPrice } from '@/lib/money'
 import { db } from '@/server/db'
 import type { Database } from '@/server/db/client'
 import * as t from '@/server/db/schema'
@@ -36,6 +36,7 @@ export async function loadCatalog(database: Database, opts: { productIds?: strin
       material: t.products.material,
       fit: t.products.fit,
       basePrice: t.products.basePrice,
+      normalPrice: t.products.normalPrice,
       isFeatured: t.products.isFeatured,
       isNewArrival: t.products.isNewArrival,
       tags: t.products.tags,
@@ -92,6 +93,7 @@ export async function loadCatalog(database: Database, opts: { productIds?: strin
       basePrice: p.basePrice,
       minPrice: Math.min(...prices),
       maxPrice: Math.max(...prices),
+      normalPrice: crossedOutPrice(Math.min(...prices), p.normalPrice),
       isFeatured: p.isFeatured,
       isNewArrival: p.isNewArrival,
       tags: p.tags,
@@ -153,6 +155,7 @@ export async function getProductDetail(slug: string) {
       care: t.products.care,
       fit: t.products.fit,
       basePrice: t.products.basePrice,
+      normalPrice: t.products.normalPrice,
       tags: t.products.tags,
       isNewArrival: t.products.isNewArrival,
       isFeatured: t.products.isFeatured,
@@ -176,6 +179,7 @@ export async function getProductDetail(slug: string) {
         size: t.productVariants.size,
         sku: t.productVariants.sku,
         priceOverride: t.productVariants.priceOverride,
+        normalPrice: t.productVariants.normalPrice,
         isActive: t.productVariants.isActive,
       })
       .from(t.productVariants)
@@ -192,6 +196,7 @@ export async function getProductDetail(slug: string) {
       size: v.size,
       sku: v.sku,
       price: variantPrice(product.basePrice, v.priceOverride),
+      normalPrice: v.normalPrice ?? product.normalPrice,
       isActive: v.isActive,
     })),
     sizes: [...new Set(variants.filter((v) => v.isActive).map((v) => v.size))].sort(compareSizes),

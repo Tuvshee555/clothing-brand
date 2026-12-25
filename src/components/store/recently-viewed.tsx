@@ -49,8 +49,8 @@ export function RecentlyViewed({ currentSlug }: { currentSlug: string }) {
             <div className="relative aspect-[4/5] overflow-hidden bg-bone">
               {p.images[0] && <Image src={p.images[0].url} alt={p.images[0].alt} fill sizes="176px" className="object-cover transition duration-500 group-hover:scale-[1.03]" />}
             </div>
-            <p className="mt-2 line-clamp-1 text-[12.5px] group-hover:underline">{p.name}</p>
-            <p className="tabular text-[12px] text-stone-600">{formatMoney(p.minPrice)}</p>
+            <p className="mt-2 line-clamp-1 text-[15px] group-hover:underline">{p.name}</p>
+            <p className="tabular text-[14.5px] text-stone-600">{formatMoney(p.minPrice)}</p>
           </Link>
         ))}
       </div>

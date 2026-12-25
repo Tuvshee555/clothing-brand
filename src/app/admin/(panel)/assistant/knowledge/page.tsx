@@ -20,7 +20,7 @@ export default async function KnowledgePage() {
         title="Мэдлэг"
         description="Туслах юуг уншиж хариулдаг вэ. Бараа, үнэ, өнгө, хэмжээ, үлдэгдэл нь «Бүтээгдэхүүн», «Үлдэгдэл» хэсгээс, нөхцөл, хүргэлт нь «Тохиргоо»-оос шууд уншигдана — энд давхардуулж засахгүй."
       />
-      {readOnly && <Notice>Демо горимд мэдлэгийг зөвхөн харна. Эзэмшигч, менежер асуулт хариулт нэмж засна.</Notice>}
+      {readOnly && <Notice>Жишээ админд зөвхөн харна. Өөрийн дэлгүүрт та асуулт, хариултаа эндээс нэмнэ.</Notice>}
 
       <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Нийтлэгдсэн бараа" value={k.products.count} hint={`${k.products.colors} өнгө`} />
@@ -31,13 +31,13 @@ export default async function KnowledgePage() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card title="Бүтээгдэхүүний мэдээлэл (сангаас шууд)">
-          <p className="text-[13px] text-stone-600">
+          <p className="text-[15px] text-stone-600">
             Үнэ, хувилбарын үнэ, үлдэгдэл, материал, арчилгаа, хэлбэрийг туслах мессеж бүрт сангаас дахин уншина. Өөрчлөлт дараагийн хариултад шууд орно.
           </p>
           {k.products.missing.length > 0 ? (
             <div className="mt-3">
-              <p className="text-[12.5px] font-medium text-warning">Мэдээлэл дутуу бараа — туслах эдгээрийг «мэдээлэл алга» гэж хэлнэ:</p>
-              <ul className="mt-1 space-y-1 text-[13px]">
+              <p className="text-[14.5px] font-medium text-warning">Мэдээлэл дутуу бараа — туслах эдгээрийг «мэдээлэл алга» гэж хэлнэ:</p>
+              <ul className="mt-1 space-y-1 text-[15px]">
                 {k.products.missing.map((p) => (
                   <li key={p.id}>
                     <Link href={`/admin/products/${p.id}`} className="underline underline-offset-2">
@@ -49,9 +49,9 @@ export default async function KnowledgePage() {
               </ul>
             </div>
           ) : (
-            <p className="mt-3 text-[13px] text-success">Бүх бараанд материал, арчилгаа, хэлбэр, зураг бүртгэлтэй.</p>
+            <p className="mt-3 text-[15px] text-success">Бүх бараанд материал, арчилгаа, хэлбэр, зураг бүртгэлтэй.</p>
           )}
-          <div className="mt-4 flex flex-wrap gap-3 text-[13px]">
+          <div className="mt-4 flex flex-wrap gap-3 text-[15px]">
             <Link href="/admin/products" className="underline underline-offset-2">
               Бүтээгдэхүүн засах
             </Link>
@@ -61,14 +61,14 @@ export default async function KnowledgePage() {
           </div>
         </Card>
         <Card title="Нөхцөл, хүргэлт, хэмжээний хүснэгт">
-          <ul className="space-y-1.5 text-[13px]">
+          <ul className="space-y-1.5 text-[15px]">
             {k.policies.map((p) => (
               <li key={p.key}>
                 {p.title} <span className="text-stone-500">· {p.paragraphs} догол мөр</span>
               </li>
             ))}
           </ul>
-          <ul className="mt-3 space-y-1.5 border-t border-stone-100 pt-3 text-[13px]">
+          <ul className="mt-3 space-y-1.5 border-t border-stone-100 pt-3 text-[15px]">
             {k.shipping.map((m) => (
               <li key={m.id} className={m.isActive ? '' : 'text-stone-400 line-through'}>
                 {m.name} — {m.fee === 0 ? 'үнэгүй' : formatMoney(m.fee)}
@@ -76,17 +76,17 @@ export default async function KnowledgePage() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 border-t border-stone-100 pt-3 text-[13px]">
+          <p className="mt-3 border-t border-stone-100 pt-3 text-[15px]">
             Хэмжээний хүснэгт: {k.sizeGuide && k.sizeGuide.rows > 0 ? `${k.sizeGuide.rows} мөр` : 'үндсэн хүснэгт'}. Туслах өндөр, жингээр хэмжээ таамаглахгүй — зөвхөн энэ хүснэгт, барааны хэлбэрээр зөвлөнө.
           </p>
-          <Link href="/admin/settings" className="mt-3 inline-block text-[13px] underline underline-offset-2">
+          <Link href="/admin/settings" className="mt-3 inline-block text-[15px] underline underline-offset-2">
             Тохиргоонд засах
           </Link>
         </Card>
       </div>
 
       <Card title="Эзэмшигчийн асуулт, хариулт" className="mt-4">
-        <p className="mb-4 text-[13px] text-stone-600">
+        <p className="mb-4 text-[15px] text-stone-600">
           Дэлгүүрийн тухай давтагддаг асуулт (шоурум, бэлгийн карт гэх мэт). Асуулт тохирвол туслах хариултыг үгчлэн хэлнэ. Үнэ, үлдэгдлийг энд бичихгүй — тэдгээр бараанаас шууд уншигдана.
         </p>
         <FaqEditor faqs={k.faqs.map((f) => ({ id: f.id, question: f.question, answer: f.answer, enabled: f.enabled, sortOrder: f.sortOrder }))} readOnly={readOnly} />

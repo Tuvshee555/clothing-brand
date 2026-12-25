@@ -1,5 +1,6 @@
 import { ArrowUpRight, MessageCircle, Phone } from 'lucide-react'
 import Link from 'next/link'
+import { adminDemoHref } from '@/lib/admin-link'
 import { BRAND, DEMO_NOTICE } from '@/lib/brand'
 import { formatPhone } from '@/lib/phone'
 import { getNavigation } from '@/server/queries/catalog'
@@ -9,13 +10,13 @@ import { AGENCY_TEL, EXAMPLE_SHOP_LINE } from './shop-contact'
 export async function Footer() {
   const nav = await getNavigation()
   const heading = 'eyebrow mb-4 text-white/60'
-  const link = 'link-underline text-[13.5px] text-white/85 hover:text-white'
+  const link = 'link-underline text-[16px] text-white/85 hover:text-white'
   return (
     <footer className="site-footer mt-24 bg-ink text-white">
       <div className="container-page grid gap-12 py-16 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-sm">
           <p className="wordmark text-2xl">{BRAND.name}</p>
-          <p className="mt-4 text-sm leading-relaxed text-white/70">
+          <p className="mt-4 text-[16px] leading-relaxed text-white/70">
             Чимээгүй тансаг, удаан эдэлгээтэй өдөр тутмын хувцас. Зөөлөн ноолуур, нягт хөвөн, цэвэр зүсэлт — хотын хэмнэлд зориулав.
           </p>
           <div className="mt-8">
@@ -49,8 +50,8 @@ export async function Footer() {
         </div>
         <div>
           <p className={heading}>Холбоо барих</p>
-          <p className="mb-4 max-w-[17rem] text-[13px] leading-relaxed text-white/70">{EXAMPLE_SHOP_LINE}</p>
-          <ul className="space-y-2.5 text-[13.5px] text-white/85">
+          <p className="mb-4 max-w-[17rem] text-[15.5px] leading-relaxed text-white/70">{EXAMPLE_SHOP_LINE}</p>
+          <ul className="space-y-2.5 text-[16px] text-white/85">
             <li>
               <a href={AGENCY_TEL} className={`${link} inline-flex items-center gap-2`}>
                 <Phone className="h-3.5 w-3.5" aria-hidden="true" /> {formatPhone(BRAND.agencyPhone)}
@@ -73,14 +74,14 @@ export async function Footer() {
             <li><Link href="/about" className={link}>Брэндийн тухай</Link></li>
             <li><Link href="/credits" className={link}>Зургийн эх сурвалж</Link></li>
             <li><Link href="/help/privacy" className={link}>Нууцлал</Link></li>
-            <li><Link href="/admin/login" className={link}>Удирдлагын самбар (демо)</Link></li>
+            <li><a href={adminDemoHref()} className={link}>Админыг үзэх</a></li>
           </ul>
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-4 py-6 text-[12px] text-white/55 md:flex-row md:items-center md:justify-between">
+        <div className="container-page flex flex-col gap-4 py-6 text-[14.5px] text-white/55 md:flex-row md:items-center md:justify-between">
           <p className="max-w-3xl leading-relaxed">{DEMO_NOTICE}</p>
-          <a href={BRAND.orderUrl} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-1.5 text-white/80 hover:text-white py-1 text-[14px] font-medium underline underline-offset-4">
+          <a href={BRAND.orderUrl} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-1.5 text-white/80 hover:text-white py-1 text-[16px] font-medium underline underline-offset-4">
             Ийм сайт хийлгэх <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>

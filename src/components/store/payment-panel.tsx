@@ -1,9 +1,11 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
-import { Alert } from '@/components/ui/feedback'
+import { Alert, Spinner } from '@/components/ui/feedback'
 import { formatMoney } from '@/lib/money'
+import { SAMPLE_PAYMENT_LINE } from '@/lib/test-shop'
 import { checkPaymentAction, retryInvoiceAction, simulatePaymentAction } from '@/server/actions/store'
 
 /** A deliberately non-scannable pattern standing in for a QR code in the demo. */
@@ -28,15 +30,22 @@ function DemoQr() {
         ))}
       </div>
       <span className="absolute inset-0 m-auto grid h-12 w-36 place-items-center bg-ink text-[11px] font-medium uppercase tracking-[0.14em] text-white">
-        Демо · уншихгүй
+        Жишээ QR
       </span>
     </div>
   )
 }
 
-// The banks a QPay invoice lists for paying on a phone. In the demo, choosing
-// one simulates that bank's app confirming the payment.
-const DEMO_BANKS = ['Хаан банк', 'Голомт банк', 'Худалдаа хөгжлийн банк', 'Төрийн банк', 'Хас банк', 'MonPay'] as const
+// The banks a QPay invoice lists for paying on a phone. In the sample shop, choosing
+// one stands in for that bank's app confirming the payment. Plain letters, not the banks' logos.
+const DEMO_BANKS = [
+  { name: 'Хаан банк', mark: 'Х', color: '#0b6b52' },
+  { name: 'Голомт банк', mark: 'Г', color: '#1f4e8c' },
+  { name: 'ХХБ', mark: 'ХХ', color: '#24417a' },
+  { name: 'Төрийн банк', mark: 'Т', color: '#a33a2c' },
+  { name: 'Хас банк', mark: 'ХА', color: '#8a5a12' },
+  { name: 'MonPay', mark: 'M', color: '#5b3a86' },
+] as const
 
 export function PaymentPanel({
   number,
@@ -45,7 +54,6 @@ export function PaymentPanel({
   mode,
   hasInvoice,
   qrImage,
-  qrSvg = null,
 }: {
   number: string
   token: string | null
@@ -53,10 +61,10 @@ export function PaymentPanel({
   mode: 'mock' | 'sandbox' | 'production'
   hasInvoice: boolean
   qrImage: string | null
-  /** Demo only: a real, scannable QR (it opens the agency's demo page, never a payment). */
-  qrSvg?: string | null
 }) {
+  const router = useRouter()
   const [pending, start] = useTransition()
+  const [bank, setBank] = useState<string | null>(null)
   const [message, setMessage] = useState<{ tone: 'danger' | 'info'; text: string } | null>(null)
 
   if (!hasInvoice) {
@@ -84,40 +92,39 @@ export function PaymentPanel({
     <div className="space-y-5">
       {mode === 'mock' ? (
         <>
-          <div className="mx-auto w-48 space-y-2 text-center">
-            {qrSvg ? (
-              <div
-                role="img"
-                aria-label="QPay QR код"
-                className="border border-stone-200 bg-white p-2 [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-                dangerouslySetInnerHTML={{ __html: qrSvg }}
-              />
-            ) : (
-              <DemoQr />
-            )}
-            <p className="tabular text-[15px] font-medium">{formatMoney(total)}</p>
-          </div>
-          <p className="text-center text-[13px] text-stone-600">Банкны аппаараа QR кодыг уншуулах эсвэл доороос банкаа сонгоно уу.</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {DEMO_BANKS.map((bank) => (
+          <p className="border border-info/25 bg-info-soft px-4 py-3 text-[16px] font-medium text-info">{SAMPLE_PAYMENT_LINE}</p>
+          <div className="grid grid-cols-2 gap-2.5">
+            {DEMO_BANKS.map((b) => (
               <button
-                key={bank}
+                key={b.name}
                 type="button"
                 disabled={pending}
-                className="min-h-11 border border-stone-300 bg-white px-2 py-2 text-[12.5px] font-medium leading-tight transition hover:border-ink disabled:opacity-50"
-                onClick={() =>
+                className="flex min-h-16 items-center gap-3 border border-stone-300 bg-white px-3 py-2 text-left text-[16px] font-medium leading-tight transition hover:border-ink disabled:opacity-60"
+                onClick={() => {
+                  setBank(b.name)
                   start(async () => {
                     setMessage(null)
                     const res = await simulatePaymentAction(number, token)
-                    if (!res.ok) setMessage({ tone: 'danger', text: res.error })
+                    if (!res.ok) {
+                      setMessage({ tone: 'danger', text: res.error })
+                      return
+                    }
+                    router.replace(`/orders/${number}?${new URLSearchParams({ ...(token ? { t: token } : {}), done: '1' })}`)
                   })
-                }
+                }}
               >
-                {pending ? 'Төлж байна…' : bank}
+                <span className="grid h-10 w-10 shrink-0 place-items-center text-[15px] font-medium text-white" style={{ backgroundColor: b.color }} aria-hidden>
+                  {pending && bank === b.name ? <Spinner /> : b.mark}
+                </span>
+                {b.name}
               </button>
             ))}
           </div>
-          <p className="text-center text-[11.5px] text-stone-500">Демо: банкаа сонгоход төлбөр баталгаажсан мэт харагдана, мөнгө шилжихгүй.</p>
+          {/* A phone cannot scan its own screen: the QR is for the big screen, as on a real QPay invoice. */}
+          <div className="hidden space-y-2 pt-2 text-center lg:block">
+            <DemoQr />
+            <p className="tabular text-[16px] font-medium">{formatMoney(total)}</p>
+          </div>
         </>
       ) : (
         <>
@@ -125,7 +132,7 @@ export function PaymentPanel({
             // eslint-disable-next-line @next/next/no-img-element -- QPay returns the QR as a base64 data URL.
             <img src={`data:image/png;base64,${qrImage}`} alt="QPay QR код" className="mx-auto w-48" />
           )}
-          <p className="text-center text-[13px] text-stone-600">Банкны аппликейшнээрээ QR кодыг уншуулж төлнө үү.</p>
+          <p className="text-center text-[16px] text-stone-600">Банкны аппликейшнээрээ QR кодыг уншуулж төлнө үү.</p>
           <Button
             variant="outline"
             className="w-full"

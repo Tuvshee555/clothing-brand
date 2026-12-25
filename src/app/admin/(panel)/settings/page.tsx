@@ -20,7 +20,7 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="Тохиргоо" description="Дэлгүүрийн мэдээлэл, хүргэлт, нөхцөлүүд. Өөрчлөлт дэлгүүрт шууд харагдана." />
-      {readOnly && <p className="mb-4 rounded-lg bg-info-soft px-3 py-2 text-[12.5px] text-info">Демо горимд тохиргоог зөвхөн харна.</p>}
+      {readOnly && <p className="mb-4 rounded-lg bg-info-soft px-3 py-2 text-[14.5px] text-info">Жишээ админд тохиргоог зөвхөн харна.</p>}
       <div className="space-y-4">
         <Card title="Дэлгүүрийн мэдээлэл">
           <StoreInfoForm initial={data.info} readOnly={readOnly} />
@@ -33,7 +33,7 @@ export default async function SettingsPage() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-[12px] text-stone-500">Хүргэлтийн төлбөрийг захиалга үүсэх мөчид сервер эдгээр утгаар тооцоолно.</p>
+          <p className="mt-4 text-[14px] text-stone-500">Хүргэлтийн төлбөрийг захиалга үүсэх мөчид сервер эдгээр утгаар тооцоолно.</p>
         </Card>
         <Card title="Нөхцөл, бодлого">
           <div className="grid gap-6 lg:grid-cols-2">
@@ -45,10 +45,10 @@ export default async function SettingsPage() {
           </div>
         </Card>
         <Card title="Холболтууд">
-          <dl className="grid gap-3 text-[13px] sm:grid-cols-3">
+          <dl className="grid gap-3 text-[15px] sm:grid-cols-3">
             <div>
               <dt className="text-stone-600">QPay</dt>
-              <dd className="font-medium">{mode === 'mock' ? 'Симуляц (бодит төлбөр авахгүй)' : mode === 'sandbox' ? 'Sandbox' : 'Бодит'}</dd>
+              <dd className="font-medium">{mode === 'mock' ? 'Жишээ (мөнгө шилжихгүй)' : mode === 'sandbox' ? 'Sandbox' : 'Бодит'}</dd>
             </div>
             <div>
               <dt className="text-stone-600">Зураг хадгалах (Cloudinary)</dt>
@@ -59,7 +59,7 @@ export default async function SettingsPage() {
               <dd className="font-medium">{process.env.OPENAI_API_KEY && process.env.ASSISTANT_AI !== 'off' ? 'AI горим' : 'Сангийн хайлтын горим'}</dd>
             </div>
           </dl>
-          <p className="mt-3 text-[12px] text-stone-500">Нууц түлхүүрүүд серверийн орчинд хадгалагддаг бөгөөд энд хэзээ ч харагдахгүй.</p>
+          <p className="mt-3 text-[14px] text-stone-500">Нууц түлхүүрүүд серверийн орчинд хадгалагддаг бөгөөд энд хэзээ ч харагдахгүй.</p>
         </Card>
         {actor.role !== 'demo' && (
           <Card title="Нууц үг">

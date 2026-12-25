@@ -26,7 +26,7 @@ function FaqRow({ faq, readOnly, onDone }: { faq: Faq; readOnly: boolean; onDone
         <FieldError message={fieldErrors.question} />
         <textarea className={ainput} rows={3} value={v.answer} onChange={(e) => setV({ ...v, answer: e.target.value })} placeholder="Хариулт (туслах үгчлэн хэлнэ). Үнэ, үлдэгдэл бичихгүй — тэдгээрийг сангаас уншина." aria-label="Хариулт" maxLength={1500} />
         <FieldError message={fieldErrors.answer} />
-        <label className="flex items-center gap-2 text-[13px]">
+        <label className="flex items-center gap-2 text-[15px]">
           <input type="checkbox" className="h-4 w-4 accent-ink" checked={v.enabled} onChange={(e) => setV({ ...v, enabled: e.target.checked })} /> Идэвхтэй
         </label>
       </fieldset>

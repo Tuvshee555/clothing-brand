@@ -23,6 +23,8 @@ export const productInput = z.object({
   care: z.string().trim().min(2, { error: 'Арчилгааны зааврыг бичнэ үү.' }).max(500),
   fit: optionalText(120),
   basePrice: price,
+  /** Crossed out beside the price; null when the price is simply the price. */
+  normalPrice: price.nullable().optional(),
   status: z.enum(['draft', 'active', 'archived']),
   isFeatured: z.boolean(),
   isNewArrival: z.boolean(),

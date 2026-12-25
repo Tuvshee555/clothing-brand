@@ -39,7 +39,7 @@ export default async function ConversationsPage({ searchParams }: { searchParams
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap gap-1.5">
           {FILTERS.map(([key, label]) => (
-            <Link key={key} href={href(sp, { filter: key === 'all' ? undefined : key, page: undefined })} className={cn('rounded-lg px-3 py-1.5 text-[12.5px]', filter === key ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
+            <Link key={key} href={href(sp, { filter: key === 'all' ? undefined : key, page: undefined })} className={cn('rounded-lg px-3 py-1.5 text-[14.5px]', filter === key ? 'bg-ink text-white' : 'bg-white text-charcoal hover:bg-paper-2')}>
               {label}
             </Link>
           ))}
@@ -69,14 +69,14 @@ export default async function ConversationsPage({ searchParams }: { searchParams
                   </Link>
                   <span className="mt-1 flex flex-wrap gap-1.5">
                     {c.channel === 'sample' && <SampleTag />}
-                    {c.mine && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] text-accent">Таны</span>}
-                    {c.orders > 0 && <span className="rounded-full bg-info-soft px-2 py-0.5 text-[11px] text-info">Захиалга {c.orders}</span>}
-                    {c.unreadForStaff > 0 && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] text-warning">{c.unreadForStaff} шинэ</span>}
+                    {c.mine && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[13px] text-accent">Таны</span>}
+                    {c.orders > 0 && <span className="rounded-full bg-info-soft px-2 py-0.5 text-[13px] text-info">Захиалга {c.orders}</span>}
+                    {c.unreadForStaff > 0 && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[13px] text-warning">{c.unreadForStaff} шинэ</span>}
                   </span>
                 </Td>
                 <Td>
                   {c.customerName ?? <span className="text-stone-500">Нэргүй</span>}
-                  {c.customerPhone && <span className="block text-[12px] text-stone-500">{formatPhone(c.customerPhone)}</span>}
+                  {c.customerPhone && <span className="block text-[14px] text-stone-500">{formatPhone(c.customerPhone)}</span>}
                 </Td>
                 <Td>
                   <span className="flex flex-col items-start gap-1">
@@ -92,7 +92,7 @@ export default async function ConversationsPage({ searchParams }: { searchParams
         </TableWrap>
       )}
       {data.pages > 1 && (
-        <div className="mt-4 flex items-center justify-between text-[13px]">
+        <div className="mt-4 flex items-center justify-between text-[15px]">
           <span className="text-stone-600">
             {data.total} яриа · {data.page}/{data.pages}
           </span>

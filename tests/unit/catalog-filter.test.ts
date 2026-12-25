@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { TAG_LABELS } from '@/lib/catalog'
 import { colorFamily, facetsOf, filterCatalog, inCollection, matchesQuery, sortCatalog, type CatalogProduct } from '@/lib/catalog-filter'
+import { testPriceFor } from '@/lib/test-shop'
 
 function product(over: Partial<CatalogProduct> & { slug: string }): CatalogProduct {
   return {
@@ -15,6 +16,7 @@ function product(over: Partial<CatalogProduct> & { slug: string }): CatalogProdu
     basePrice: 100_000,
     minPrice: 100_000,
     maxPrice: 100_000,
+    normalPrice: null,
     isFeatured: false,
     isNewArrival: false,
     tags: [],
@@ -131,7 +133,9 @@ describe('filterCatalog', () => {
   })
   it('filters by category, price bucket and audience', () => {
     expect(filterCatalog(catalog, { category: 'outerwear' }).map((p) => p.slug)).toEqual(['wool-coat'])
-    expect(filterCatalog(catalog, { price: 'u100' }).map((p) => p.slug)).toEqual(['tee'])
+    // The price buckets are cut for the shop's test prices (50–500₮).
+    const cheap = catalog.map((p) => ({ ...p, minPrice: testPriceFor(p.minPrice), maxPrice: testPriceFor(p.maxPrice) }))
+    expect(filterCatalog(cheap, { price: 'u100' }).map((p) => p.slug)).toEqual(['tee'])
     expect(filterCatalog(catalog, { maxPrice: 220_000, sort: 'price-asc' }).map((p) => p.slug)).toEqual(['tee', 'oversized-hoodie'])
     expect(filterCatalog(catalog, { audience: 'women' }).map((p) => p.slug).sort()).toEqual(['oversized-hoodie', 'wool-coat'])
   })

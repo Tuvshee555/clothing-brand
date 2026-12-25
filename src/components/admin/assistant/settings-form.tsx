@@ -13,8 +13,8 @@ function Toggle({ id, label, hint, checked, onChange }: { id: string; label: str
     <label htmlFor={id} className="flex items-start gap-3 rounded-lg border border-stone-200 p-3">
       <input id={id} type="checkbox" className="mt-0.5 h-4 w-4 accent-ink" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
-        <span className="block text-[13.5px] font-medium">{label}</span>
-        <span className="block text-[12px] text-stone-600">{hint}</span>
+        <span className="block text-[15.5px] font-medium">{label}</span>
+        <span className="block text-[14px] text-stone-600">{hint}</span>
       </span>
     </label>
   )
@@ -23,11 +23,11 @@ function Toggle({ id, label, hint, checked, onChange }: { id: string; label: str
 function NumberField({ id, label, hint, value, onChange, step = 1, error }: { id: string; label: string; hint: string; value: number; onChange: (v: number) => void; step?: number; error?: string }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-[12.5px] font-medium">
+      <label htmlFor={id} className="mb-1 block text-[14.5px] font-medium">
         {label}
       </label>
       <input id={id} type="number" inputMode="decimal" step={step} className={ainput} value={Number.isFinite(value) ? value : ''} onChange={(e) => onChange(Number(e.target.value))} />
-      <p className="mt-1 text-[11.5px] text-stone-500">{hint}</p>
+      <p className="mt-1 text-[13.5px] text-stone-500">{hint}</p>
       <FieldError message={error} />
     </div>
   )
@@ -49,10 +49,10 @@ export function AssistantSettingsForm({ initial, readOnly, aiConfigured }: { ini
     >
       <fieldset disabled={readOnly || pending} className="space-y-6">
         <section className="space-y-3">
-          <h3 className="text-[14px] font-medium">Ерөнхий</h3>
+          <h3 className="text-[16px] font-medium">Ерөнхий</h3>
           <Toggle id="as-enabled" label="Туслах ажиллана" hint="Унтраавал туслах хариулахгүй; мессеж ажилтанд үлдэнэ." checked={v.enabled} onChange={(x) => set('enabled', x)} />
           <div>
-            <label htmlFor="as-greeting" className="mb-1 block text-[12.5px] font-medium">
+            <label htmlFor="as-greeting" className="mb-1 block text-[14.5px] font-medium">
               Мэндчилгээ
             </label>
             <textarea id="as-greeting" className={ainput} rows={2} maxLength={300} value={v.greeting} onChange={(e) => set('greeting', e.target.value)} />
@@ -62,12 +62,12 @@ export function AssistantSettingsForm({ initial, readOnly, aiConfigured }: { ini
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-[14px] font-medium">AI</h3>
-          {!aiConfigured && <p className="rounded-lg bg-warning-soft px-3 py-2 text-[12.5px] text-warning">AI холбогдоогүй тул туслах одоо каталогийн горимд ажиллаж, бүх хариултыг дэлгүүрийн сангаас шууд уншина. Доорх тохиргоо AI холбогдмогц хэрэгжинэ.</p>}
+          <h3 className="text-[16px] font-medium">AI</h3>
+          {!aiConfigured && <p className="rounded-lg bg-warning-soft px-3 py-2 text-[14.5px] text-warning">AI холбогдоогүй тул туслах одоо каталогийн горимд ажиллаж, бүх хариултыг дэлгүүрийн сангаас шууд уншина. Доорх тохиргоо AI холбогдмогц хэрэгжинэ.</p>}
           <Toggle id="as-ai" label="AI ашиглах" hint="Нээлттэй асуулт, зөвлөмжид AI хариулна. Үнэ, үлдэгдэл, хүргэлт, захиалгыг үргэлж дэлгүүрийн сангаас шууд хариулна." checked={v.aiEnabled} onChange={(x) => set('aiEnabled', x)} />
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="as-model" className="mb-1 block text-[12.5px] font-medium">
+              <label htmlFor="as-model" className="mb-1 block text-[14.5px] font-medium">
                 AI-ийн түвшин
               </label>
               <select id="as-model" className={ainput} value={v.aiModel} onChange={(e) => set('aiModel', e.target.value as AssistantSettings['aiModel'])}>
@@ -77,7 +77,7 @@ export function AssistantSettingsForm({ initial, readOnly, aiConfigured }: { ini
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-[11.5px] text-stone-500">«Хэмнэлттэй» нь «Илүү нарийн»-тай ойролцоо оновчтой хариулдаг ч зардал нь 5 дахин бага.</p>
+              <p className="mt-1 text-[13.5px] text-stone-500">«Хэмнэлттэй» нь «Илүү нарийн»-тай ойролцоо оновчтой хариулдаг ч зардал нь 5 дахин бага.</p>
             </div>
             <NumberField
               id="as-budget"
@@ -92,7 +92,7 @@ export function AssistantSettingsForm({ initial, readOnly, aiConfigured }: { ini
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-[14px] font-medium">Чатаар захиалах</h3>
+          <h3 className="text-[16px] font-medium">Чатаар захиалах</h3>
           <Toggle id="as-orders" label="Чатаар захиалга авах" hint="Туслах үнийг сангаас тооцоолж, худалдан авагч «тийм» гэж баталгаажуулсны дараа л захиалга үүсгэнэ. Төлбөр QPay (демо симуляц)." checked={v.chatOrdersEnabled} onChange={(x) => set('chatOrdersEnabled', x)} />
           <div className="grid gap-4 sm:grid-cols-3">
             <NumberField id="as-hold" label="Нөөцлөх хугацаа (минут)" hint="Төлөөгүй чат захиалга энэ хугацааны дараа цуцлагдаж, бараа чөлөөлөгдөнө." value={v.reservationMinutes} onChange={(x) => set('reservationMinutes', x)} error={fieldErrors.reservationMinutes} />
@@ -102,7 +102,7 @@ export function AssistantSettingsForm({ initial, readOnly, aiConfigured }: { ini
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-[14px] font-medium">Ажилтанд шилжүүлэх</h3>
+          <h3 className="text-[16px] font-medium">Ажилтанд шилжүүлэх</h3>
           <NumberField
             id="as-resume"
             label="Туслах руу автоматаар буцаах (цаг)"

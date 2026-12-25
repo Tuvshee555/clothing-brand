@@ -51,9 +51,9 @@ export async function audit(
   })
 }
 
-/** Who to show in histories ("Эзэмшигч · Б. Тэмүүлэн", "Демо зочин"). */
+/** Who to show in histories ("Эзэмшигч · Б. Тэмүүлэн", "Та (админаас)"). */
 export function actorLabel(actor: Actor | null): string {
   if (!actor) return 'Систем'
-  if (actor.role === 'demo') return 'Демо зочин'
+  if (actor.role === 'demo') return 'Та (админаас)'
   return actor.name
 }

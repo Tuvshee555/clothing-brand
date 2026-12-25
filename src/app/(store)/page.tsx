@@ -8,12 +8,13 @@ import { BRAND } from '@/lib/brand'
 import type { CatalogProduct } from '@/lib/catalog-filter'
 import { EDITORIAL } from '@/lib/editorial'
 import { formatMoney } from '@/lib/money'
+import { FREE_DELIVERY_LINE } from '@/lib/test-shop'
 import { getBestsellerIds, getCatalog, getNavigation } from '@/server/queries/catalog'
 import { getStoreContent } from '@/server/queries/settings'
 
 export const metadata: Metadata = {
   title: { absolute: `${BRAND.name} — ${BRAND.tagline}` },
-  description: 'Ноолуур, нягт хөвөн, цэвэр зүсэлттэй өдөр тутмын тансаг хувцас. Хэмжээ, өнгө тус бүрийн үлдэгдэл бодит цагт. (Портфолио демо)',
+  description: 'Ноолуур, нягт хөвөн, цэвэр зүсэлттэй өдөр тутмын тансаг хувцас. Хэмжээ, өнгө тус бүрийн үлдэгдэл бодит цагт.',
   alternates: { canonical: '/' },
   // Shared links (Messenger, Facebook) show this card; product pages use their own photo.
   openGraph: {
@@ -33,7 +34,7 @@ function SectionHeading({ eyebrow, title, href, linkLabel }: { eyebrow?: string;
         <h2 className="display text-[30px] sm:text-[40px]">{title}</h2>
       </div>
       {href && (
-        <Link href={href} className="link-underline hidden shrink-0 items-center gap-1.5 pb-1 text-[12px] uppercase tracking-[0.12em] sm:inline-flex">
+        <Link href={href} className="link-underline hidden shrink-0 items-center gap-1.5 pb-1 text-[14.5px] uppercase tracking-[0.12em] sm:inline-flex">
           {linkLabel ?? 'Бүгдийг үзэх'} <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       )}
@@ -71,7 +72,7 @@ export default async function HomePage() {
     <>
       {/* Hero */}
       <section className="relative">
-        <div className="grid h-[calc(100svh-6.25rem)] max-h-[880px] min-h-[540px] grid-cols-1 md:grid-cols-2">
+        <div className="grid h-[calc(100svh-6.75rem)] max-h-[880px] min-h-[540px] grid-cols-1 md:grid-cols-2">
           <div className="relative hidden md:block">
             {/* Desktop only: not preloaded, so a phone never downloads it. */}
             <Image src={EDITORIAL.heroLeft.src} alt={EDITORIAL.heroLeft.alt} fill sizes="50vw" className="object-cover" />
@@ -83,9 +84,9 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/65 via-ink/10 to-transparent md:from-ink/55 md:via-transparent" />
         <div className="absolute inset-x-0 bottom-0">
           <div className="container-page pb-10 sm:pb-14">
-            <p className="eyebrow animate-rise text-white/85">Намар — Өвөл 2026</p>
+            <p className="eyebrow animate-rise text-white/85">Намар, өвөл 2026</p>
             <h1 className="display mt-3 max-w-3xl animate-rise text-[44px] text-white [animation-delay:80ms] sm:text-[64px] lg:text-[84px]">{BRAND.tagline}</h1>
-            <p className="mt-4 max-w-md animate-rise text-[15px] leading-relaxed text-white/85 [animation-delay:160ms]">
+            <p className="mt-4 max-w-md animate-rise text-[16.5px] leading-relaxed text-white/85 [animation-delay:160ms]">
               Зөөлөн ноолуур, нягт хөвөн, цэвэр зүсэлт. Хотын хэмнэлд зориулсан, удаан эдэлгээтэй өдөр тутмын хувцас.
             </p>
             <div className="mt-7 flex animate-rise flex-wrap gap-3 [animation-delay:240ms]">
@@ -102,10 +103,10 @@ export default async function HomePage() {
 
       {/* Service strip */}
       <section className="border-b border-stone-200 bg-paper-2">
-        <div className="container-page grid gap-4 py-5 text-[13px] text-charcoal sm:grid-cols-3">
+        <div className="container-page grid gap-4 py-5 text-[15.5px] text-charcoal sm:grid-cols-3">
           <p className="flex items-center gap-3">
             <Truck className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-            {freeFrom ? `Улаанбаатарт ${formatMoney(freeFrom)}-өөс дээш үнэгүй хүргэлт` : 'Улаанбаатар, орон нутагт хүргэлттэй'}
+            {content.shipping.every((s) => s.fee === 0) ? FREE_DELIVERY_LINE : freeFrom ? `Улаанбаатарт ${formatMoney(freeFrom)}-өөс дээш үнэгүй хүргэлт` : 'Улаанбаатар, орон нутагт хүргэлттэй'}
           </p>
           <p className="flex items-center gap-3">
             <Repeat2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
@@ -113,7 +114,7 @@ export default async function HomePage() {
           </p>
           <p className="flex items-center gap-3">
             <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-            Туслах хэмжээ, үлдэгдлийг сангаас шууд шалгана
+            Чатбот үнэ, хэмжээ, үлдэгдлийг шууд хэлнэ
           </p>
         </div>
       </section>
@@ -140,7 +141,7 @@ export default async function HomePage() {
                 <div className="absolute inset-x-0 bottom-0 p-6 text-white">
                   {c.eyebrow && <p className="eyebrow text-white/80">{c.eyebrow}</p>}
                   <p className="display mt-1 text-3xl">{c.name}</p>
-                  <p className="mt-3 inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.12em] text-white/90">
+                  <p className="mt-3 inline-flex items-center gap-1.5 text-[14.5px] uppercase tracking-[0.12em] text-white/90">
                     Үзэх <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
                   </p>
                 </div>
@@ -166,10 +167,10 @@ export default async function HomePage() {
           </div>
           <div className="flex flex-col justify-between gap-10 p-8 sm:p-12 lg:p-16">
             <div>
-              <p className="eyebrow text-white/60">Кампанит ажил · Өвөл 2026</p>
+              <p className="eyebrow text-white/60">Өвөл 2026</p>
               <h2 className="display mt-4 text-[38px] sm:text-[52px]">Цасан дундах чимээгүй</h2>
-              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/75">
-                Хасах 30 хэмд ч өөрийн дүр төрхөө алдахгүй. Давхар нэхмэл ноос, нягт дулаалга, хүзүү нөмрөх ороолт — Улаанбаатарын өвөлд зориулсан цуглуулга.
+              <p className="mt-5 max-w-md text-[16.5px] leading-relaxed text-white/75">
+                Хасах 30 хэмд ч өөрийн дүр төрхөө алдахгүй. Давхар нэхмэл ноос, нягт дулаалга, хүзүү нөмрөх ороолт. Улаанбаатарын өвөлд зориулсан цуглуулга.
               </p>
               <Link href="/collections/winter-edit" className={buttonClass('light', 'lg', 'mt-8')}>
                 Өвлийн цуглуулга
@@ -209,8 +210,8 @@ export default async function HomePage() {
               <div>
                 <p className="eyebrow text-stone-600">Суурь хувцас</p>
                 <h2 className="display mt-3 text-[34px] sm:text-[44px]">Давхарлаж өмсөх үндэс</h2>
-                <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-stone-600">
-                  Өдөр бүр өмсөх, хоорондоо зохицох суурь бараанууд. Үнэ нь байнгын — хуурамч хямдрал, «хуучин үнэ» байхгүй.
+                <p className="mt-4 max-w-sm text-[16.5px] leading-relaxed text-stone-600">
+                  Өдөр бүр өмсөх, хоорондоо зохицох суурь бараанууд. Нэг цамцыг хоёр өмдтэй, нэг өмдийг гурван цамцтай.
                 </p>
               </div>
               <Link href="/collections/essentials" className={buttonClass('primary', 'md', 'self-start')}>
@@ -236,14 +237,14 @@ export default async function HomePage() {
           <div className="max-w-lg">
             <p className="eyebrow text-stone-600">Брэндийн түүх</p>
             <h2 className="display mt-3 text-[34px] sm:text-[48px]">Манан шиг зөөлөн, чимээгүй</h2>
-            <div className="prose-store mt-6 text-[15px] leading-relaxed text-charcoal">
+            <div className="prose-store mt-6 text-[16.5px] leading-relaxed text-charcoal">
               <p>
-                {BRAND.name} гэдэг нь «манан» — өглөөний хотыг бүрхэх зөөлөн, саарал туяа. Бид чанга лого, түр зуурын моодоос илүү материал, зүсэлт,
+                {BRAND.name} гэдэг нь «манан», өглөөний хотыг бүрхэх зөөлөн саарал туяа. Бид чанга лого, түр зуурын моодоос илүү материал, зүсэлт,
                 өдөр бүр өмсөхөд таатай байдлыг эрхэмлэдэг.
               </p>
               <p>Цөөн, гэхдээ сайн. Хоорондоо зохицох өнгө, удаан эдэлгээтэй даавуу, шударга үнэ.</p>
             </div>
-            <Link href="/about" className="link-underline mt-8 inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.12em]">
+            <Link href="/about" className="link-underline mt-8 inline-flex items-center gap-1.5 text-[14.5px] uppercase tracking-[0.12em]">
               Брэндийн тухай <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>

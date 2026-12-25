@@ -113,6 +113,8 @@ export const products = store
       care: text().notNull(),
       fit: text(),
       basePrice: integer().notNull(),
+      /** Shown crossed out beside a lower (test) price. Null: the price is simply the price. */
+      normalPrice: integer(),
       status: productStatus().notNull().default('draft'),
       isFeatured: boolean().notNull().default(false),
       isNewArrival: boolean().notNull().default(false),
@@ -130,6 +132,7 @@ export const products = store
       index('products_status_category_idx').on(t.status, t.categoryId),
       index('products_featured_idx').on(t.isFeatured),
       check('products_base_price_positive', sql`${t.basePrice} > 0`),
+      check('products_normal_price_positive', sql`${t.normalPrice} is null or ${t.normalPrice} > 0`),
     ],
   )
   .enableRLS()
@@ -206,6 +209,8 @@ export const productVariants = store
       sku: text().notNull().unique(),
       /** Overrides the product's base price for this variant only. */
       priceOverride: integer(),
+      /** This variant's own normal price, when it differs from the product's. */
+      normalPrice: integer(),
       stock: integer().notNull().default(0),
       lowStockThreshold: integer().notNull().default(2),
       isActive: boolean().notNull().default(true),
@@ -479,6 +484,9 @@ export const payments = store
       amount: integer().notNull(),
       providerInvoiceId: text(),
       qrText: text(),
+      /** A real invoice's QR (base64 PNG) and bank links, kept so the order page can show them again. */
+      qrImage: text(),
+      links: jsonb().$type<{ name: string; link: string; logo?: string | null }[]>(),
       isSimulated: boolean().notNull(),
       paidAt: timestamp({ withTimezone: true }),
       createdAt: createdAt(),
@@ -529,6 +537,26 @@ export const settings = store
     updatedAt: updatedAt(),
     updatedBy: uuid().references(() => users.id, { onDelete: 'set null' }),
   })
+  .enableRLS()
+
+/**
+ * A price a demo visitor changed in the admin. It counts only for the browser that changed it
+ * (its product page, cart, orders and admin); the catalogue and every other visitor keep the
+ * real row. Removed by the daily housekeeping.
+ */
+export const demoPrices = store
+  .table(
+    'demo_prices',
+    {
+      visitorId: text().notNull(),
+      productId: uuid()
+        .notNull()
+        .references(() => products.id, { onDelete: 'cascade' }),
+      price: integer().notNull(),
+      updatedAt: updatedAt(),
+    },
+    (t) => [primaryKey({ columns: [t.visitorId, t.productId] }), check('demo_prices_price_positive', sql`${t.price} > 0`)],
+  )
   .enableRLS()
 
 export const newsletterSubscribers = store

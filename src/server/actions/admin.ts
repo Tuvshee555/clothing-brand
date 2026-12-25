@@ -18,6 +18,7 @@ import {
   updateProduct,
   updateVariant,
 } from '@/server/services/catalog-admin'
+import { saveVisitorPrice } from '@/server/services/demo-prices'
 import { adjustStock } from '@/server/services/inventory'
 import { recordCashPayment, transitionOrder } from '@/server/services/orders'
 import { enforceRateLimit, LIMITS } from '@/server/security/rate-limit'
@@ -66,6 +67,11 @@ export async function updateProductAction(productId: string, raw: unknown) {
     updateTag(CATALOG_TAG)
     return result
   })
+}
+
+/** The demo admin's own price for a product: seen only by the browser that set it (services/demo-prices). */
+export async function saveDemoPriceAction(raw: unknown) {
+  return runAdminAction('products.view', (ctx) => saveVisitorPrice(ctx, raw))
 }
 
 export async function setProductStatusAction(productIds: string[], status: 'draft' | 'active' | 'archived') {

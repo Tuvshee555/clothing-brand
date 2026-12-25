@@ -19,11 +19,13 @@ import { scriptOf } from '@/lib/chat/text'
 import { sizeLabel } from '@/lib/catalog'
 import { shippingFeeFor } from '@/lib/money'
 import { normalizePhone } from '@/lib/phone'
+import { TEST_PHONE } from '@/lib/test-shop'
 import { ServiceError, type ServiceContext } from '@/server/context'
 import type { Database } from '@/server/db/client'
 import * as t from '@/server/db/schema'
 import { enforceRateLimit, LIMITS } from '@/server/security/rate-limit'
 import { addToCart, getCartCount } from '@/server/services/cart'
+import { getVisitorPrices, withVisitorPrices } from '@/server/services/demo-prices'
 import { releaseExpiredChatOrders } from '@/server/services/reservations'
 import { placeChatOrder } from './chat-order'
 import { aiCostMicroUsd, answerWithLlm } from './llm'
@@ -134,7 +136,8 @@ const ORDER_NUMBER = /^MN-\d{5,9}$/
 /** Status of one order — only when the phone matches; nothing else about it. */
 async function lookupOrder(db: Database, number: string, phone: string): Promise<OrderStatusView | null> {
   const normalized = normalizePhone(phone)
-  if (!ORDER_NUMBER.test(number) || !normalized) return null
+  // Every visitor shares the test person's phone; their own orders are found by browser instead.
+  if (!ORDER_NUMBER.test(number) || !normalized || normalized === TEST_PHONE) return null
   const [o] = await db
     .select({ number: t.orders.number, status: t.orders.status, paymentStatus: t.orders.paymentStatus, total: t.orders.total, placedAt: t.orders.placedAt, expiresAt: t.orders.expiresAt, phone: t.orders.customerPhone, source: t.orders.source })
     .from(t.orders)
@@ -275,6 +278,7 @@ export async function handleCustomerMessage(ctx: ServiceContext, raw: unknown, s
   const started = Date.now()
   try {
     const tc = await buildToolContext(db)
+    if (speaker.channel === 'website') tc.catalog = withVisitorPrices(tc.catalog, await getVisitorPrices(db, speaker.visitorKey))
     const settings = tc.settings
 
     // A retried send (network blip, double click): return what was saved, never answer twice.

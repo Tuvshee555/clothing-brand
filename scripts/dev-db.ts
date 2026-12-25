@@ -9,7 +9,7 @@
 //   DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54328/manan_dev
 import EmbeddedPostgres from 'embedded-postgres'
 import { spawnSync } from 'node:child_process'
-import { existsSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 const PORT = Number(process.env.DEV_DB_PORT || 54328)
@@ -19,12 +19,19 @@ const READY = path.join(DIR, 'SETUP_DONE')
 const URL = `postgres://postgres:postgres@127.0.0.1:${PORT}/${NAME}`
 
 async function main() {
+  // Run as root (a container), Postgres starts as a `postgres` user that must reach this folder.
+  const asRoot = process.getuid?.() === 0
+  if (asRoot) {
+    mkdirSync(DIR, { recursive: true })
+    chmodSync(DIR, 0o755)
+  }
   const pg = new EmbeddedPostgres({
     databaseDir: DIR,
     port: PORT,
     user: 'postgres',
     password: 'postgres',
     persistent: true,
+    createPostgresUser: asRoot,
     // UTF-8 rather than the Windows code page, so the Mongolian seed data fits.
     initdbFlags: ['--encoding=UTF8', '--locale=C'],
     onLog: () => {},

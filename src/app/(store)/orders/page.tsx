@@ -33,7 +33,7 @@ async function OrdersBody() {
           <Link href={`/orders/${o.number}`} className="flex flex-wrap items-center justify-between gap-4 py-5 hover:bg-paper-2 sm:px-3">
             <span>
               <span className="font-medium">{o.number}</span>
-              <span className="ml-3 text-[13px] text-stone-600">
+              <span className="ml-3 text-[15.5px] text-stone-600">
                 {fmt.format(o.placedAt)} · {o.itemCount} бараа
               </span>
             </span>
@@ -53,7 +53,7 @@ export default function MyOrdersPage() {
   return (
     <div className="container-page pt-10 sm:pt-14">
       <h1 className="display mb-2 text-[40px] sm:text-[52px]">Миний захиалга</h1>
-      <p className="mb-8 text-[14px] text-stone-600">
+      <p className="mb-8 text-[16px] text-stone-600">
         Энэ хөтчөөр хийсэн захиалгууд. Өөр утас, компьютерээр захиалсан бол{' '}
         <Link href="/track" className="font-medium text-ink underline underline-offset-2">
           Захиалга хянах

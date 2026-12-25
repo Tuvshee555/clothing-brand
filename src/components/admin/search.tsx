@@ -34,7 +34,7 @@ export function AdminSearch({ placeholder, param = 'q' }: { placeholder: string;
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
-        className="h-full flex-1 bg-transparent text-[13.5px] outline-none placeholder:text-stone-500"
+        className="h-full flex-1 bg-transparent text-[15.5px] outline-none placeholder:text-stone-500"
         maxLength={60}
       />
     </form>

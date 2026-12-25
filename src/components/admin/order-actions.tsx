@@ -27,10 +27,10 @@ export function OrderActions({
   const options = nextStatuses(status)
 
   if (options.length === 0 && !canRecordCash) {
-    return <p className="text-[13px] text-stone-600">{status === 'cancelled' ? 'Цуцлагдсан захиалга. Цаашид өөрчлөх зүйлгүй.' : 'Захиалга хүргэгдэж дууссан.'}</p>
+    return <p className="text-[15px] text-stone-600">{status === 'cancelled' ? 'Цуцлагдсан захиалга. Цаашид өөрчлөх зүйлгүй.' : 'Захиалга хүргэгдэж дууссан.'}</p>
   }
   if (!canUpdate) {
-    return <p className="rounded-lg bg-paper-2 px-3 py-2 text-[12.5px] text-stone-600">{lockedReason}</p>
+    return <p className="rounded-lg bg-paper-2 px-3 py-2 text-[14.5px] text-stone-600">{lockedReason}</p>
   }
 
   const go = (to: OrderStatus, reason?: string) =>
@@ -63,11 +63,11 @@ export function OrderActions({
       </div>
       {cancelling && (
         <div className="space-y-2 rounded-lg border border-danger/25 bg-danger-soft/50 p-3">
-          <label htmlFor="cancel-note" className="block text-[12.5px] font-medium">
+          <label htmlFor="cancel-note" className="block text-[14.5px] font-medium">
             Цуцлах шалтгаан
           </label>
           <textarea id="cancel-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} className={ainput} placeholder="Жишээ: худалдан авагч хэмжээгээ солихоор шийдсэн" />
-          <p className="text-[12px] text-stone-600">Цуцлахад нөөцөлсөн бараа агуулахад автоматаар буцна.</p>
+          <p className="text-[14px] text-stone-600">Цуцлахад нөөцөлсөн бараа агуулахад автоматаар буцна.</p>
           <div className="flex gap-2">
             <AButton variant="danger" disabled={pending || note.trim().length < 3} onClick={() => go('cancelled', note.trim())}>
               Захиалга цуцлах

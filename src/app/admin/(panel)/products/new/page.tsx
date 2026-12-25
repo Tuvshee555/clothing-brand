@@ -25,6 +25,7 @@ export default async function NewProductPage() {
             care: '',
             fit: '',
             basePrice: 0,
+            normalPrice: null,
             status: 'draft',
             isFeatured: false,
             isNewArrival: true,

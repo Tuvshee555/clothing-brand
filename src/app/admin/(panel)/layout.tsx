@@ -1,5 +1,5 @@
 import { and, eq, sql } from 'drizzle-orm'
-import { ArrowUpRight, Info, LogOut, Store } from 'lucide-react'
+import { LogOut, Store } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { AdminMobileNav, AdminSidebar } from '@/components/admin/nav'
@@ -27,9 +27,9 @@ async function Shell({ children }: { children: React.ReactNode }) {
   ])
   const badges = { '/admin/orders': pending?.n ?? 0, '/admin/assistant/handover': handovers }
   const userBlock = (
-    <div className="space-y-2 px-2 text-[12.5px]">
+    <div className="space-y-2 px-2 text-[14.5px]">
       <p>
-        <span className="font-medium">{actor.name}</span>
+        <span className="font-medium">{actor.role === 'demo' ? 'Жишээ админ' : actor.name}</span>
         <span className="block text-stone-600">{ROLE_LABELS[actor.role]}</span>
       </p>
       <div className="flex flex-wrap gap-3">
@@ -48,8 +48,8 @@ async function Shell({ children }: { children: React.ReactNode }) {
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[240px_1fr]">
       <aside className="hidden border-r border-stone-200 bg-white lg:flex lg:flex-col lg:py-5">
         <Link href="/admin" className="mb-6 px-5">
-          <span className="wordmark text-[15px]">{BRAND.name}</span>
-          <span className="mt-1 block text-[11.5px] text-stone-600">Удирдлагын самбар</span>
+          <span className="wordmark text-[16.5px]">{BRAND.name}</span>
+          <span className="mt-1 block text-[13.5px] text-stone-600">Удирдлагын самбар</span>
         </Link>
         <AdminSidebar badges={badges} />
         <div className="mt-auto border-t border-stone-200 px-3 pt-4">{userBlock}</div>
@@ -57,21 +57,20 @@ async function Shell({ children }: { children: React.ReactNode }) {
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-stone-200 bg-white/90 px-4 backdrop-blur lg:hidden">
           <AdminMobileNav badges={badges} footer={userBlock} />
-          <span className="wordmark text-sm">{BRAND.name}</span>
-          <span className="ml-auto text-[12px] text-stone-600">{ROLE_LABELS[actor.role]}</span>
+          <span className="wordmark text-[16px]">{BRAND.name}</span>
+          {actor.role !== 'demo' && <span className="ml-auto text-[14px] text-stone-600">{ROLE_LABELS[actor.role]}</span>}
         </header>
         {actor.role === 'demo' && (
-          <div className="border-b border-info/20 bg-info-soft px-4 py-2.5 text-[12.5px] text-info sm:px-8">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Info className="h-4 w-4 shrink-0" />
-              <span>
-                <strong>Демо горим:</strong> жишээ өгөгдлийг харна, дэлгүүрээс өөрөө хийсэн захиалгынхаа төлөвийг өөрчилнө. Бүтээгдэхүүн, үлдэгдэл, тохиргоог
-                засах нь эзэмшигчийн эрх.
-              </span>
-              <a href={BRAND.portfolioUrl} className="inline-flex items-center gap-0.5 underline underline-offset-2">
-                {BRAND.agencyName} <ArrowUpRight className="h-3 w-3" />
-              </a>
-            </p>
+          <div className="flex h-11 items-center justify-between gap-x-4 whitespace-nowrap bg-ink px-4 text-[14px] text-white sm:justify-start sm:gap-x-8 sm:px-8 sm:text-[15px]">
+            <span className="text-white/75">
+              Жишээ админ<span className="hidden lg:inline">. Захиалгын төлөв, барааны үнийг сольж үзээрэй.</span>
+            </span>
+            <Link href="/" className="inline-flex h-11 items-center underline decoration-white/40 underline-offset-4">
+              Дэлгүүр рүү буцах
+            </Link>
+            <a href={BRAND.orderUrl} target="_blank" rel="noopener" className="inline-flex h-11 items-center font-medium underline decoration-white/40 underline-offset-4">
+              Ийм сайт хийлгэх
+            </a>
           </div>
         )}
         <main className="px-4 py-6 sm:px-8 sm:py-8">{children}</main>

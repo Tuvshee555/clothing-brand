@@ -75,7 +75,7 @@ export function WishlistCount() {
   const { items } = useWishlist()
   if (items.length === 0) return null
   return (
-    <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center bg-ink px-1 text-[10px] font-medium text-white">
+    <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center bg-ink px-1 text-[12.5px] font-medium text-white">
       {items.length}
     </span>
   )

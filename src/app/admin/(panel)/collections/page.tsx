@@ -25,7 +25,7 @@ export default async function CollectionsPage() {
             ))}
             {!readOnly && (
               <div className="pt-4">
-                <p className="mb-2 text-[12.5px] font-medium">Шинэ ангилал</p>
+                <p className="mb-2 text-[14.5px] font-medium">Шинэ ангилал</p>
                 <TaxonomyForm kind="category" readOnly={false} initial={{ name: '', slug: '', description: null, sortOrder: categories.length + 1, isActive: true }} />
               </div>
             )}
@@ -45,12 +45,12 @@ export default async function CollectionsPage() {
             ))}
             {!readOnly && (
               <div className="pt-4">
-                <p className="mb-2 text-[12.5px] font-medium">Шинэ цуглуулга</p>
+                <p className="mb-2 text-[14.5px] font-medium">Шинэ цуглуулга</p>
                 <TaxonomyForm kind="collection" readOnly={false} initial={{ name: '', slug: '', description: null, sortOrder: collections.length + 1, isActive: true, isFeatured: false }} />
               </div>
             )}
           </div>
-          <p className="mt-4 text-[12px] text-stone-500">Цуглуулгад бараа нэмэхдээ тухайн барааны хуудаснаас сонгоно.</p>
+          <p className="mt-4 text-[14px] text-stone-500">Цуглуулгад бараа нэмэхдээ тухайн барааны хуудаснаас сонгоно.</p>
         </Card>
       </div>
     </>

@@ -6,38 +6,14 @@ import { changePasswordInput, loginInput } from '@/lib/validation/admin'
 import { audit } from '@/server/audit'
 import { actionActor, safeNextPath } from '@/server/auth/current'
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from '@/server/auth/password'
-import { createSession, DEMO_SESSION_HOURS, destroyAllSessions, destroySession } from '@/server/auth/session'
+import { createSession, destroyAllSessions, destroySession } from '@/server/auth/session'
 import { ERR } from '@/server/context'
 import { db } from '@/server/db'
 import * as t from '@/server/db/schema'
 import { clientIp, userAgent } from '@/server/request'
 import { hashIp } from '@/server/security/crypto'
 import { enforceRateLimit, LIMITS } from '@/server/security/rate-limit'
-import { ensureVisitorKey } from '@/server/visitor'
 import { toFailure, type ActionResult } from './run'
-
-const DEMO_EMAIL = 'demo@manan.example'
-
-/** Public portfolio demo: a short, restricted session scoped to this browser's own orders. */
-export async function enterDemoAction(next?: string): Promise<ActionResult<null>> {
-  let target: string
-  try {
-    await enforceRateLimit(db, LIMITS.demoLogin, hashIp(await clientIp()) ?? 'anonymous')
-    const visitorKey = await ensureVisitorKey()
-    const [demo] = await db
-      .select({ id: t.users.id })
-      .from(t.users)
-      .where(and(eq(t.users.email, DEMO_EMAIL), eq(t.users.role, 'demo'), eq(t.users.isActive, true)))
-      .limit(1)
-    if (!demo) return { ok: false, error: 'Демо бүртгэл тохируулагдаагүй байна.' }
-    await createSession(demo.id, { userAgent: await userAgent(), visitorKey, hours: DEMO_SESSION_HOURS })
-    await audit(db, null, 'demo.entered', { type: 'user', id: demo.id })
-    target = safeNextPath(next, '/admin')
-  } catch (err) {
-    return toFailure(err)
-  }
-  redirect(target)
-}
 
 export async function loginAction(raw: { email: string; password: string; next?: string }): Promise<ActionResult<null>> {
   let target: string

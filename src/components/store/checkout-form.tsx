@@ -8,10 +8,12 @@ import { Field, Input, Select, Textarea } from '@/components/ui/form'
 import { cn } from '@/lib/cn'
 import { formatMoney, shippingFeeFor } from '@/lib/money'
 import { PROVINCES, UB_DISTRICTS, type Region } from '@/lib/regions'
+import { FREE_DELIVERY_LINE, SAMPLE_SHOP_LINE, TEST_PERSON } from '@/lib/test-shop'
 import { fieldErrors as zodFieldErrors } from '@/lib/validation/common'
 import { checkoutInput } from '@/lib/validation/store'
 import { placeOrderAction } from '@/server/actions/store'
 import type { CartLine } from '@/server/services/cart'
+import { NormalPrice } from './price'
 
 type Shipping = { code: string; name: string; description: string; region: Region; fee: number; freeThreshold: number | null; eta: string }
 
@@ -22,15 +24,6 @@ const placeValue = (region: Region, name: string) => `${region}:${name}`
 const parsePlace = (value: string): { region: Region; name: string } | null => {
   const [region, name] = value.split(':')
   return (region === 'ub' || region === 'countryside') && name ? { region, name } : null
-}
-
-const SAMPLE = {
-  name: 'Б. Энхжин (жишээ)',
-  phone: '8000 0000',
-  email: '',
-  place: placeValue('ub', 'Хан-Уул'),
-  khoroo: '15',
-  line: 'Жишээ хотхон, 3-р байр, 2-р орц, 45 тоот',
 }
 
 /** Form fields in page order, with the element a failed field scrolls to. */
@@ -66,7 +59,16 @@ export function CheckoutForm({ lines, subtotal, shipping }: { lines: CartLine[];
   const [pending, start] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const [form, setForm] = useState({ name: '', phone: '', email: '', place: '', khoroo: '', line: '', deliveryNote: '' })
+  const [form, setForm] = useState({
+    // The test person is there from the first paint: one press places the order.
+    name: TEST_PERSON.name,
+    phone: TEST_PERSON.phone,
+    email: TEST_PERSON.email,
+    place: placeValue(TEST_PERSON.region, TEST_PERSON.district),
+    khoroo: TEST_PERSON.khoroo,
+    line: TEST_PERSON.line,
+    deliveryNote: '',
+  })
   const [noteOpen, setNoteOpen] = useState(false)
   const [method, setMethod] = useState(shipping.find((s) => s.region === 'ub')?.code ?? shipping[0]?.code ?? '')
   const [payment, setPayment] = useState<'qpay' | 'cash_on_delivery'>('qpay')
@@ -77,6 +79,7 @@ export function CheckoutForm({ lines, subtotal, shipping }: { lines: CartLine[];
   const selected = methods.find((s) => s.code === method) ?? methods[0]
   const fee = selected ? shippingFeeFor(subtotal, selected) : 0
   const total = subtotal + fee
+  const allFree = shipping.every((s) => s.fee === 0)
   const err = (key: string) => fieldErrors[key]
 
   const update = (key: keyof typeof form, value: string) => {
@@ -133,7 +136,8 @@ export function CheckoutForm({ lines, subtotal, shipping }: { lines: CartLine[];
       }
       const res = await placeOrderAction(input)
       if (res.ok) {
-        router.push(`/orders/${res.data.number}?t=${encodeURIComponent(res.data.token)}`)
+        // A QPay order goes on to the banks; one paid at the door is already done.
+        router.push(`/orders/${res.data.number}?t=${encodeURIComponent(res.data.token)}${payment === 'qpay' ? '' : '&done=1'}`)
         return
       }
       showErrors(res.fieldErrors ?? {}, res.fieldErrors && Object.keys(res.fieldErrors).length ? null : res.error)
@@ -154,24 +158,13 @@ export function CheckoutForm({ lines, subtotal, shipping }: { lines: CartLine[];
       className="grid grid-cols-1 gap-10 pb-28 lg:grid-cols-[minmax(0,1fr)_400px] lg:pb-0"
     >
       <div className="space-y-9">
-        <p className="-mt-4 text-[12.5px] text-stone-600">
-          Жишээ сайт тул бодит төлбөр авахгүй.{' '}
-          <button
-            type="button"
-            className="font-medium text-ink underline underline-offset-2"
-            onClick={() => {
-              setForm((f) => ({ ...f, ...SAMPLE }))
-              setFieldErrors({})
-              const ub = shipping.find((s) => s.region === 'ub')
-              if (ub) setMethod(ub.code)
-            }}
-          >
-            Жишээ мэдээллээр бөглөх
-          </button>
-        </p>
+        <div className="-mt-3 space-y-1.5 border-l-2 border-ink bg-white px-4 py-3.5 text-[16px] leading-relaxed">
+          <p>Туршилтын хүний мэдээлэл бэлэн бөглөсөн. Шууд захиалаад үзээрэй, эсвэл өөрийнхөө нэрийг бичиж болно.</p>
+          <p className="text-stone-600 lg:hidden">{SAMPLE_SHOP_LINE}</p>
+        </div>
 
         {(errorList.length > 0 || error) && (
-          <div id="checkout-errors" tabIndex={-1} role="alert" className="border border-danger/30 bg-danger-soft px-4 py-3 text-[13.5px] text-danger outline-none">
+          <div id="checkout-errors" tabIndex={-1} role="alert" className="border border-danger/30 bg-danger-soft px-4 py-3 text-[16px] text-danger outline-none">
             {errorList.length > 0 ? (
               <>
                 <p className="font-medium">Захиалахын өмнө {errorList.length} зүйлийг засна уу:</p>
@@ -229,19 +222,20 @@ export function CheckoutForm({ lines, subtotal, shipping }: { lines: CartLine[];
             </Select>
           </Field>
 
+          {allFree && <p className="text-[16px] text-success">{FREE_DELIVERY_LINE}.</p>}
           <div className={cn('grid gap-2', methods.length > 1 && 'sm:grid-cols-2')} role="radiogroup" aria-label="Хүргэлтийн хурд">
             {methods.map((s) => {
               const sFee = shippingFeeFor(subtotal, s)
               const active = selected?.code === s.code
               return (
                 <label key={s.code} className={cn('flex cursor-pointer items-start gap-3 border p-4 transition', active ? 'border-ink bg-white' : 'border-stone-300 hover:border-stone-500')}>
-                  <input type="radio" name="shipping" value={s.code} checked={active} onChange={() => setMethod(s.code)} className="mt-1 accent-ink" />
+                  <input type="radio" name="shipping" value={s.code} checked={active} onChange={() => setMethod(s.code)} className="mt-1 h-5 w-5 accent-ink" />
                   <span className="flex-1">
-                    <span className="flex justify-between gap-3 text-[14px] font-medium">
+                    <span className="flex justify-between gap-3 text-[16px] font-medium">
                       {shortName(s.name)}
                       <span className="tabular shrink-0">{sFee === 0 ? 'Үнэгүй' : formatMoney(sFee)}</span>
                     </span>
-                    <span className="mt-0.5 block text-[12.5px] text-stone-600">
+                    <span className="mt-0.5 block text-[15px] text-stone-600">
                       {s.eta}
                       {s.freeThreshold && sFee > 0 ? ` · ${formatMoney(s.freeThreshold)}-өөс дээш үнэгүй` : ''}
                     </span>
@@ -280,7 +274,7 @@ export function CheckoutForm({ lines, subtotal, shipping }: { lines: CartLine[];
               <Textarea id="deliveryNote" rows={2} value={form.deliveryNote} onChange={(e) => update('deliveryNote', e.target.value)} aria-describedby="deliveryNote-hint" />
             </Field>
           ) : (
-            <button type="button" onClick={() => setNoteOpen(true)} className="text-[13px] text-stone-600 underline underline-offset-2 hover:text-ink">
+            <button type="button" onClick={() => setNoteOpen(true)} className="text-[15.5px] text-stone-600 underline underline-offset-2 hover:text-ink">
               + Хүргэлтийн тэмдэглэл нэмэх (орцны код гэх мэт)
             </button>
           )}
@@ -290,19 +284,18 @@ export function CheckoutForm({ lines, subtotal, shipping }: { lines: CartLine[];
           <legend className="display mb-5 text-2xl">3. Төлбөр</legend>
           {(
             [
-              { value: 'qpay', title: 'QPay', text: 'Банкны аппаар QR уншуулж эсвэл банкаа сонгоод шууд төлнө.' },
+              { value: 'qpay', title: 'QPay', text: 'Банкаа сонгоод шууд төлнө.' },
               { value: 'cash_on_delivery', title: 'Хүргэлтээр төлөх', text: 'Бараагаа хүлээн авахдаа бэлнээр эсвэл картаар төлнө.' },
             ] as const
           ).map((opt) => (
             <label key={opt.value} className={cn('flex cursor-pointer items-start gap-3 border p-4 transition', payment === opt.value ? 'border-ink bg-white' : 'border-stone-300 hover:border-stone-500')}>
-              <input id={`payment-${opt.value === 'qpay' ? 'qpay' : 'cod'}`} type="radio" name="payment" value={opt.value} checked={payment === opt.value} onChange={() => setPayment(opt.value)} className="mt-1 accent-ink" />
+              <input id={`payment-${opt.value === 'qpay' ? 'qpay' : 'cod'}`} type="radio" name="payment" value={opt.value} checked={payment === opt.value} onChange={() => setPayment(opt.value)} className="mt-1 h-5 w-5 accent-ink" />
               <span>
-                <span className="block text-[14px] font-medium">{opt.title}</span>
-                <span className="mt-0.5 block text-[12.5px] text-stone-600">{opt.text}</span>
+                <span className="block text-[16px] font-medium">{opt.title}</span>
+                <span className="mt-0.5 block text-[15px] text-stone-600">{opt.text}</span>
               </span>
             </label>
           ))}
-          <p className="text-[12.5px] text-stone-600">Төлбөр баталгаажмагц И-баримт таны утасны дугаарт бүртгэгдэнэ.</p>
         </fieldset>
       </div>
 
@@ -313,19 +306,22 @@ export function CheckoutForm({ lines, subtotal, shipping }: { lines: CartLine[];
             <li key={l.itemId} className="flex gap-3">
               <span className="relative aspect-[4/5] w-14 shrink-0 bg-bone">
                 {l.imageUrl && <Image src={l.imageUrl} alt={l.imageAlt} fill sizes="56px" className="object-cover" />}
-                <span className="tabular absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center bg-ink px-1 text-[10px] text-white">{l.quantity}</span>
+                <span className="tabular absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center bg-ink px-1 text-[12.5px] text-white">{l.quantity}</span>
               </span>
-              <span className="min-w-0 flex-1 text-[13px]">
+              <span className="min-w-0 flex-1 text-[15.5px]">
                 <span className="line-clamp-1">{l.productName}</span>
                 <span className="text-stone-600">
                   {l.colorName} · {l.sizeLabel}
                 </span>
               </span>
-              <span className="tabular text-[13px]">{formatMoney(l.lineTotal)}</span>
+              <span className="text-right text-[15.5px]">
+                <span className="tabular block font-medium">{formatMoney(l.lineTotal)}</span>
+                {l.normalPrice !== null && <NormalPrice amount={l.normalPrice * l.quantity} />}
+              </span>
             </li>
           ))}
         </ul>
-        <dl className="mt-6 space-y-2 border-t border-stone-200 pt-4 text-[14px]">
+        <dl className="mt-6 space-y-2 border-t border-stone-200 pt-4 text-[16px]">
           <div className="flex justify-between">
             <dt>Барааны дүн</dt>
             <dd className="tabular">{formatMoney(subtotal)}</dd>
@@ -339,13 +335,14 @@ export function CheckoutForm({ lines, subtotal, shipping }: { lines: CartLine[];
             <dd className="tabular text-xl">{formatMoney(total)}</dd>
           </div>
         </dl>
-        <Button type="submit" size="lg" className="mt-6 hidden w-full lg:flex" disabled={pending}>
+        <Button type="submit" size="lg" className="mt-6 w-full max-lg:hidden" disabled={pending}>
           {submitLabel}
         </Button>
+        <p className="mt-4 hidden text-[16.5px] leading-relaxed text-stone-600 lg:block">{SAMPLE_SHOP_LINE}</p>
       </aside>
 
       {/* Phones: the total and the button stay in reach at the bottom of the screen. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-paper/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-paper px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 lg:hidden">
         <Button type="submit" size="lg" className="w-full" disabled={pending}>
           {submitLabel}
         </Button>

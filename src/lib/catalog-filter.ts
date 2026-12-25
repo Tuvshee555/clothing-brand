@@ -49,6 +49,8 @@ export interface CatalogProduct {
   basePrice: number
   minPrice: number
   maxPrice: number
+  /** The normal price shown crossed out beside a lower (test) price; null when there is none. */
+  normalPrice: number | null
   isFeatured: boolean
   isNewArrival: boolean
   tags: string[]

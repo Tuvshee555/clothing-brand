@@ -13,7 +13,10 @@ function parseAmount(raw: string): number | null {
   const digits = s.replace(/[^\d]/g, '')
   if (!digits) return null
   const n = Number(digits)
-  return Number.isFinite(n) && n >= 1000 ? n : null
+  if (!Number.isFinite(n)) return null
+  // Small amounts (the shop's test prices are 50–500₮) count when they are written as money or
+  // are round; "42-оос дээш" is a size, not a price.
+  return n >= 1000 || (n >= 10 && /₮|төг|tug|mnt/u.test(s)) || (n >= 50 && n <= 500 && n % 50 === 0) ? n : null
 }
 
 const AMOUNT = String.raw`(\d[\d\s,.]*\d|\d)\s*(?:мянга|мянган|k|к|сая)?\s*(?:₮|төгрөг|tugrik|mnt)?`

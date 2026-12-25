@@ -1,9 +1,9 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { PriceRange } from '@/components/money'
 import { availabilityOf, colorFamily as familyOf, type CatalogProduct, type ColorFamily } from '@/lib/catalog-filter'
 import { AVAILABILITY_LABELS } from '@/lib/catalog'
 import { cn } from '@/lib/cn'
+import { CardPrice } from './price'
 import { WishlistButton } from './wishlist'
 
 export function ProductCard({
@@ -40,7 +40,7 @@ export function ProductCard({
               className={cn('object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]', soldOut && 'opacity-70 grayscale-[35%]')}
             />
           ) : (
-            <div className="grid h-full place-items-center text-xs text-stone-500">Зураг байхгүй</div>
+            <div className="grid h-full place-items-center text-[14.5px] text-stone-500">Зураг байхгүй</div>
           )}
           {secondary && (
             <Image
@@ -53,12 +53,12 @@ export function ProductCard({
             />
           )}
           <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
-            {product.isNewArrival && !soldOut && <span className="bg-ink px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-white">Шинэ</span>}
+            {product.isNewArrival && !soldOut && <span className="bg-ink px-2 py-1 text-[13px] font-medium text-white">Шинэ</span>}
             {availability === 'low_stock' && (
-              <span className="bg-paper px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-accent">Цөөн үлдсэн</span>
+              <span className="bg-paper px-2 py-1 text-[13px] font-medium text-accent">Цөөн үлдсэн</span>
             )}
             {soldOut && (
-              <span className="bg-paper px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-stone-600">
+              <span className="bg-paper px-2 py-1 text-[13px] font-medium text-stone-600">
                 {AVAILABILITY_LABELS[availability]}
               </span>
             )}
@@ -67,15 +67,12 @@ export function ProductCard({
       </Link>
       <WishlistButton slug={product.slug} name={product.name} className="absolute right-2.5 top-2.5" />
       <div className="mt-3 space-y-1 px-0.5">
-        {/* flex-wrap: on a half-width phone card a price range drops under the name instead of overflowing. */}
-        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-0.5">
-          <h3 className="min-w-0 text-[13.5px] leading-snug text-ink">
-            <Link href={href} className="link-underline">
-              {product.name}
-            </Link>
-          </h3>
-          <PriceRange min={product.minPrice} max={product.maxPrice} className="shrink-0 text-[13.5px]" />
-        </div>
+        <h3 className="text-[17px] leading-snug text-ink">
+          <Link href={href} className="link-underline">
+            {product.name}
+          </Link>
+        </h3>
+        <CardPrice slug={product.slug} min={product.minPrice} max={product.maxPrice} normalPrice={product.normalPrice} className="text-[16px]" />
         <div className="flex items-center gap-1.5">
           {product.colors.slice(0, 5).map((c) => (
             <span
@@ -85,9 +82,9 @@ export function ProductCard({
               style={{ backgroundColor: c.hex }}
             />
           ))}
-          {product.colors.length > 5 && <span className="text-[11px] text-stone-600">+{product.colors.length - 5}</span>}
+          {product.colors.length > 5 && <span className="text-[13.5px] text-stone-600">+{product.colors.length - 5}</span>}
           <span className="sr-only">Өнгө: {product.colors.map((c) => c.name).join(', ')}</span>
-          <span className="ml-auto text-[11px] text-stone-600">{product.colors.length > 1 ? `${product.colors.length} өнгө` : product.categoryName}</span>
+          <span className="ml-auto text-[13.5px] text-stone-600">{product.colors.length > 1 ? `${product.colors.length} өнгө` : product.categoryName}</span>
         </div>
       </div>
     </article>

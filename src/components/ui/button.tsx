@@ -6,7 +6,7 @@ export type ButtonVariant = 'primary' | 'outline' | 'ghost' | 'light' | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon'
 
 const base =
-  'inline-flex items-center justify-center gap-2 font-medium uppercase tracking-[0.12em] transition-colors duration-200 select-none whitespace-nowrap ' +
+  'inline-flex items-center justify-center gap-2 font-medium uppercase tracking-[0.06em] transition-colors duration-200 select-none whitespace-nowrap ' +
   'disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45'
 
 const variants: Record<ButtonVariant, string> = {
@@ -19,9 +19,9 @@ const variants: Record<ButtonVariant, string> = {
 }
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-9 px-4 text-[11px]',
-  md: 'h-11 px-6 text-xs',
-  lg: 'h-13 px-8 text-[13px]',
+  sm: 'h-11 px-4 text-[13.5px]',
+  md: 'h-12 px-6 text-[15px]',
+  lg: 'h-14 px-8 text-[16px]',
   icon: 'h-10 w-10 p-0',
 }
 

@@ -37,7 +37,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   const lockedReason =
     c.channel === 'sample'
       ? 'Энэ бол жишээ яриа — зөвхөн харна. Дэлгүүрийн туслахад өөрөө бичиж «ажилтантай холбогдох» гэвэл тэр яриаг хүлээн авч хариулж болно.'
-      : 'Демо горимд зөвхөн та өөрөө энэ хөтчөөс эхлүүлсэн яриаг хүлээн авч, хариулна.'
+      : 'Зөвхөн өөрийн эхлүүлсэн яриандаа хариулна. Бусад нь жишээ.'
   const activeHandover = data.handovers.find((h) => h.status !== 'resolved')
 
   return (
@@ -96,15 +96,15 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
           </Card>
           <Card title="Захиалга" padded={false}>
             {data.orders.length === 0 ? (
-              <p className="px-5 py-4 text-[13px] text-stone-600">Энэ харилцагчийн захиалга алга.</p>
+              <p className="px-5 py-4 text-[15px] text-stone-600">Энэ харилцагчийн захиалга алга.</p>
             ) : (
               <ul className="divide-y divide-stone-100">
                 {data.orders.map((o) => (
-                  <li key={o.id} className="flex flex-wrap items-center gap-2 px-5 py-3 text-[13px]">
+                  <li key={o.id} className="flex flex-wrap items-center gap-2 px-5 py-3 text-[15px]">
                     <Link href={`/admin/orders/${o.id}`} className="font-medium hover:underline">
                       {o.number}
                     </Link>
-                    {o.source === 'assistant' && <span className="rounded-full bg-info-soft px-2 py-0.5 text-[11px] text-info">Чатаар</span>}
+                    {o.source === 'assistant' && <span className="rounded-full bg-info-soft px-2 py-0.5 text-[13px] text-info">Чатаар</span>}
                     <OrderStatusBadge status={o.status as OrderStatus} />
                     <PaymentBadge status={o.paymentStatus as PaymentStatus} />
                     <span className="tabular ml-auto">{formatMoney(o.total)}</span>
@@ -120,7 +120,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
             <Card title="Шилжүүлгийн түүх" padded={false}>
               <ul className="divide-y divide-stone-100">
                 {data.handovers.map((h) => (
-                  <li key={h.id} className="flex flex-wrap items-center gap-2 px-5 py-3 text-[12.5px]">
+                  <li key={h.id} className="flex flex-wrap items-center gap-2 px-5 py-3 text-[14.5px]">
                     <ReasonBadge reason={h.reason} /> <HandoverStatusBadge status={h.status} />
                     <span className="ml-auto text-stone-500">
                       {dateTime.format(h.createdAt)}

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { CheckoutForm } from '@/components/store/checkout-form'
+import { CheckoutMode } from '@/components/store/checkout-mode'
 import { buttonClass } from '@/components/ui/button'
 import { Alert, EmptyState } from '@/components/ui/feedback'
 import { db } from '@/server/db'
@@ -36,8 +37,8 @@ async function CheckoutBody() {
 
 export default function CheckoutPage() {
   return (
-    // data-checkout: the site footer and newsletter step aside here (globals.css).
-    <div className="container-page pt-10 sm:pt-14" data-checkout>
+    <div className="container-page pt-8 sm:pt-14">
+      <CheckoutMode />
       <h1 className="display mb-8 text-[40px] sm:text-[52px]">Захиалах</h1>
       <Suspense fallback={<div className="h-96 animate-pulse bg-paper-2" />}>
         <CheckoutBody />

@@ -12,7 +12,10 @@ import { availabilityOf, type CatalogProduct } from '@/lib/catalog-filter'
 import { formatMoney } from '@/lib/money'
 import { appUrl } from '@/server/app-url'
 import { getCatalog, getProductDetail, getVariantStock, type ProductDetail } from '@/server/queries/catalog'
+import { db } from '@/server/db'
 import { getStoreContent } from '@/server/queries/settings'
+import { getVisitorPrices } from '@/server/services/demo-prices'
+import { readVisitorKey } from '@/server/visitor'
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }
 
@@ -51,22 +54,30 @@ function related(product: ProductDetail, catalog: CatalogProduct[]): CatalogProd
 function Section({ title, children, id, open = false }: { title: string; children: React.ReactNode; id?: string; open?: boolean }) {
   return (
     <details id={id} open={open} className="group border-b border-stone-200">
-      <summary className="flex items-center justify-between py-4 text-[13px] font-medium uppercase tracking-[0.1em]">
+      <summary className="flex items-center justify-between py-4 text-[15.5px] font-medium uppercase tracking-[0.1em]">
         {title}
         <span className="text-lg font-light transition group-open:rotate-45" aria-hidden>
           +
         </span>
       </summary>
-      <div className="pb-5 text-[14px] leading-relaxed text-charcoal">{children}</div>
+      <div className="pb-5 text-[16px] leading-relaxed text-charcoal">{children}</div>
     </details>
   )
 }
 
 async function ProductPageBody({ params, searchParams }: Props) {
   const [{ slug }, sp] = await Promise.all([params, searchParams])
-  const product = await getProductDetail(slug)
-  if (!product) notFound()
-  const [stockRows, content, catalog] = await Promise.all([getVariantStock(product.id), getStoreContent(), getCatalog()])
+  const shared = await getProductDetail(slug)
+  if (!shared) notFound()
+  const [stockRows, content, catalog, ownPrices] = await Promise.all([
+    getVariantStock(shared.id),
+    getStoreContent(),
+    getCatalog(),
+    readVisitorKey().then((key) => getVisitorPrices(db, key)),
+  ])
+  // A price this browser changed in the demo admin replaces the shop's price, for it alone.
+  const own = ownPrices.get(shared.id)
+  const product = own === undefined ? shared : { ...shared, basePrice: own, variants: shared.variants.map((v) => ({ ...v, price: own })) }
   const stock: LiveStock = Object.fromEntries(stockRows.map((r) => [r.id, { stock: r.stock, lowStockThreshold: r.lowStockThreshold, isActive: r.isActive }]))
   const initialColor = typeof sp.color === 'string' ? sp.color : null
   const relatedProducts = related(product, catalog)
@@ -96,7 +107,7 @@ async function ProductPageBody({ params, searchParams }: Props) {
     <>
       <Section title="Тайлбар" open>
         <p className="whitespace-pre-line">{product.description}</p>
-        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[15.5px]">
           {product.fit && (
             <>
               <dt className="text-stone-600">Хэлбэр</dt>
@@ -127,10 +138,10 @@ async function ProductPageBody({ params, searchParams }: Props) {
             guide={content.sizeGuide}
             kind={product.categorySlug === 'shoes' ? 'shoes' : BOTTOMS.has(product.categorySlug) ? 'bottoms' : 'tops'}
           />
-          <p className="mt-3 text-[12.5px] text-stone-600">
+          <p className="mt-3 text-[15px] text-stone-600">
             {product.categorySlug === 'shoes' ? SHOE_MEASURE_TIP : content.sizeGuide.note}
           </p>
-          <Link href="/size-guide" className="mt-2 inline-block text-[12.5px] underline underline-offset-4">
+          <Link href="/size-guide" className="mt-2 inline-block text-[15px] underline underline-offset-4">
             Бүтэн хүснэгт
           </Link>
         </Section>
@@ -139,18 +150,18 @@ async function ProductPageBody({ params, searchParams }: Props) {
         <ul className="space-y-2">
           {content.shipping.map((s) => (
             <li key={s.code}>
-              <span className="font-medium">{s.name}</span> — {s.fee === 0 ? 'үнэгүй' : formatMoney(s.fee)}
+              <span className="font-medium">{s.name}</span>: {s.fee === 0 ? 'үнэгүй' : formatMoney(s.fee)}
               {s.freeThreshold ? ` (${formatMoney(s.freeThreshold)}-өөс дээш үнэгүй)` : ''}, {s.eta}
             </li>
           ))}
         </ul>
-        <Link href="/help/delivery" className="mt-3 inline-block text-[12.5px] underline underline-offset-4">
+        <Link href="/help/delivery" className="mt-3 inline-block text-[15px] underline underline-offset-4">
           Хүргэлтийн нөхцөл
         </Link>
       </Section>
       <Section title="Буцаалт ба солилт">
         <p>14 хоногийн дотор өмсөөгүй, шошготой барааг буцаах эсвэл хэмжээг нэг удаа үнэгүй солих боломжтой.</p>
-        <div className="mt-3 flex gap-4 text-[12.5px]">
+        <div className="mt-3 flex gap-4 text-[15px]">
           <Link href="/help/returns" className="underline underline-offset-4">
             Буцаалт
           </Link>
@@ -165,8 +176,8 @@ async function ProductPageBody({ params, searchParams }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <div className="container-page pt-6 sm:pt-8">
-        <nav aria-label="Байршил" className="-mt-3 mb-3 flex flex-wrap items-center gap-x-1.5 text-[12px] text-stone-600">
+      <div className="container-page pt-3 sm:pt-8">
+        <nav aria-label="Байршил" className="-mt-3 mb-3 flex flex-wrap items-center gap-x-1.5 text-[14.5px] text-stone-600">
           <Link href="/" className="py-3 hover:text-ink">
             Нүүр
           </Link>
@@ -180,12 +191,13 @@ async function ProductPageBody({ params, searchParams }: Props) {
           </span>
         </nav>
         <ProductView
-          product={{ slug: product.slug, name: product.name, basePrice: product.basePrice, colors: product.colors, images: product.images, variants: product.variants, sizes: product.sizes }}
+          product={{ slug: product.slug, name: product.name, basePrice: product.basePrice, normalPrice: product.normalPrice, colors: product.colors, images: product.images, variants: product.variants, sizes: product.sizes }}
           stock={stock}
           initialColor={initialColor}
+          freeDelivery={content.shipping.every((s) => s.fee === 0)}
           info={info}
         />
-        <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-stone-600 lg:hidden">{product.shortDescription}</p>
+        <p className="mt-6 max-w-2xl text-[16.5px] leading-relaxed text-stone-600 lg:hidden">{product.shortDescription}</p>
       </div>
 
       {relatedProducts.length > 0 && (

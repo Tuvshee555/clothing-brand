@@ -22,11 +22,11 @@ const icons: Record<Tone, ReactNode> = {
 
 export function Alert({ tone = 'info', title, children, className }: { tone?: Tone; title?: ReactNode; children?: ReactNode; className?: string }) {
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={cn('flex gap-3 border px-4 py-3 text-sm', tones[tone], className)}>
+    <div role={tone === 'danger' ? 'alert' : 'status'} className={cn('flex gap-3 border px-4 py-3 text-[16px]', tones[tone], className)}>
       <span className="mt-0.5 shrink-0">{icons[tone]}</span>
       <div className="min-w-0 space-y-0.5">
         {title && <p className="font-medium">{title}</p>}
-        {children && <div className="text-[13.5px] leading-relaxed opacity-95">{children}</div>}
+        {children && <div className="text-[16px] leading-relaxed opacity-95">{children}</div>}
       </div>
     </div>
   )
@@ -44,7 +44,7 @@ const badgeTones: Record<Tone | 'accent' | 'ink', string> = {
 
 export function Badge({ tone = 'neutral', children, className }: { tone?: keyof typeof badgeTones; children: ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.1em]', badgeTones[tone], className)}>
+    <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 text-[12.5px] font-medium uppercase tracking-[0.1em]', badgeTones[tone], className)}>
       {children}
     </span>
   )
@@ -54,7 +54,7 @@ export function EmptyState({ title, children, action }: { title: ReactNode; chil
   return (
     <div className="border border-dashed border-stone-300 px-6 py-14 text-center">
       <p className="display text-2xl">{title}</p>
-      {children && <div className="mx-auto mt-2 max-w-md text-sm text-stone-600">{children}</div>}
+      {children && <div className="mx-auto mt-2 max-w-md text-[16px] text-stone-600">{children}</div>}
       {action && <div className="mt-6 flex justify-center">{action}</div>}
     </div>
   )

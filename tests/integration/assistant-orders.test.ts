@@ -50,7 +50,7 @@ describe('chat order', () => {
     const { chat, summary } = await toSummary()
     // 219,000₮ is over the 200,000₮ threshold: standard delivery is free.
     expect(summary.text).toContain('Нийт: 219,000₮')
-    expect(summary.text).toMatch(/симуляц/)
+    expect(summary.text).toContain('Энэ бол жишээ дэлгүүр')
     expect(await ordersOf(chat.visitorKey)).toHaveLength(0)
     const blackL = await variant(db, 'oversized-hoodie', 'black', 'L')
 

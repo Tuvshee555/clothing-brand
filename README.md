@@ -9,7 +9,7 @@ assistant that answers from the database.
 | | |
 |---|---|
 | Store | https://manan-store.vercel.app |
-| Admin | https://manan-store.vercel.app/admin/login → «Демо горимоор нэвтрэх» (no password) |
+| Admin | https://www.manan.studio/admin/demo (opens without a login form) |
 | Portfolio | https://ursgal-digital.vercel.app/portfolio/fashion |
 
 Everything customer-facing is in Mongolian; prices are integer tögrög (`219,000₮`).
@@ -65,7 +65,7 @@ Local development and tests use only the local database from `npm run db:dev` (`
 
 ## Accounts
 
-- **Public demo** — `/admin/login` → «Демо горимоор нэвтрэх». A 4-hour session on the `demo`
+- **Public demo** — `/admin/demo` («Админыг үзэх» on every page), no login form. A 4-hour session on the `demo`
   role: sees sample data plus orders placed from the same browser, may move *its own* orders
   through their statuses; in AI чатбот, sees sample chats and its own, may take over and answer
   only its own; cannot edit products, stock, settings or the chatbot; never sees other visitors.
@@ -75,6 +75,7 @@ Local development and tests use only the local database from `npm run db:dev` (`
 ## Documentation
 
 - [docs/BRAND.md](docs/BRAND.md) — name directions, identity, voice
+- [docs/TEST_SHOP.md](docs/TEST_SHOP.md) — test prices, the filled-in test person, the payment door, links to send
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — layers, caching, data flow, demo scope
 - [docs/DATABASE.md](docs/DATABASE.md) — schema, invariants, inventory ledger, seed
 - [docs/ASSISTANT.md](docs/ASSISTANT.md) — the assistant: what came from Lorentz, clothing layer, chat orders, hand-over, AI mode, evaluation

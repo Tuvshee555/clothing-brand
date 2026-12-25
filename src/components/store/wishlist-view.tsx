@@ -29,7 +29,7 @@ export function WishlistView() {
 
   if (products === null) {
     return (
-      <p className="flex items-center gap-2 text-sm text-stone-600">
+      <p className="flex items-center gap-2 text-[16px] text-stone-600">
         <Spinner /> Ачааллаж байна…
       </p>
     )
@@ -53,13 +53,13 @@ export function WishlistView() {
               </div>
             </Link>
             <WishlistButton slug={p.slug} name={p.name} className="absolute right-2.5 top-2.5" />
-            <div className="mt-3 flex justify-between gap-3 text-[13.5px]">
+            <div className="mt-3 flex justify-between gap-3 text-[16px]">
               <Link href={`/products/${p.slug}`} className="hover:underline">
                 {p.name}
               </Link>
               <span className="tabular shrink-0">{formatMoney(p.minPrice)}</span>
             </div>
-            <p className="mt-1 text-[12px] text-stone-600">{AVAILABILITY_LABELS[availability]}</p>
+            <p className="mt-1 text-[14.5px] text-stone-600">{AVAILABILITY_LABELS[availability]}</p>
           </article>
         )
       })}

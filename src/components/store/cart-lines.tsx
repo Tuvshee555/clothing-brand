@@ -8,8 +8,10 @@ import { Alert } from '@/components/ui/feedback'
 import { MAX_LINE_QUANTITY } from '@/lib/catalog'
 import { cn } from '@/lib/cn'
 import { formatMoney } from '@/lib/money'
+import { TEST_PRICE_LABEL } from '@/lib/test-shop'
 import { updateCartAction } from '@/server/actions/store'
 import type { CartLine } from '@/server/services/cart'
+import { NormalPrice } from './price'
 
 export function CartLines({ lines }: { lines: CartLine[] }) {
   const [pending, start] = useTransition()
@@ -32,27 +34,30 @@ export function CartLines({ lines }: { lines: CartLine[] }) {
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex justify-between gap-4">
                 <div>
-                  <Link href={`/products/${line.productSlug}`} className="text-[15px] hover:underline">
+                  <Link href={`/products/${line.productSlug}`} className="text-[16.5px] hover:underline">
                     {line.productName}
                   </Link>
-                  <p className="mt-1 text-[13px] text-stone-600">
+                  <p className="mt-1 text-[15.5px] text-stone-600">
                     <span className="mr-1.5 inline-block h-2.5 w-2.5 border border-stone-300 align-middle" style={{ backgroundColor: line.colorHex }} />
                     {line.colorName} · {line.sizeLabel}
                   </p>
-                  <p className="tabular mt-1 text-[13px] text-stone-600">Нэгж үнэ {formatMoney(line.unitPrice)}</p>
+                  {line.normalPrice !== null && <p className="mt-1 text-[15.5px] text-accent">{TEST_PRICE_LABEL}</p>}
                 </div>
-                <p className="tabular shrink-0 text-[15px]">{formatMoney(line.lineTotal)}</p>
+                <p className="shrink-0 text-right text-[17px]">
+                  <span className="tabular block font-medium">{formatMoney(line.lineTotal)}</span>
+                  {line.normalPrice !== null && <NormalPrice amount={line.normalPrice * line.quantity} className="text-[16px]" />}
+                </p>
               </div>
-              {line.problem && <p className="mt-2 text-[13px] font-medium text-danger">{line.problem}</p>}
+              {line.problem && <p className="mt-2 text-[15.5px] font-medium text-danger">{line.problem}</p>}
               <div className="mt-auto flex items-center justify-between pt-3">
                 <div className="flex items-center border border-stone-300">
-                  <button type="button" className="grid h-9 w-9 place-items-center hover:bg-paper-2 disabled:opacity-30" onClick={() => change(line.itemId, line.quantity - 1)} disabled={pending} aria-label="Тоог хасах">
+                  <button type="button" className="grid h-11 w-11 place-items-center hover:bg-paper-2 disabled:opacity-30" onClick={() => change(line.itemId, line.quantity - 1)} disabled={pending} aria-label="Тоог хасах">
                     <Minus className="h-3.5 w-3.5" />
                   </button>
-                  <span className="tabular w-9 text-center text-sm">{line.quantity}</span>
+                  <span className="tabular w-9 text-center text-[16px]">{line.quantity}</span>
                   <button
                     type="button"
-                    className="grid h-9 w-9 place-items-center hover:bg-paper-2 disabled:opacity-30"
+                    className="grid h-11 w-11 place-items-center hover:bg-paper-2 disabled:opacity-30"
                     onClick={() => change(line.itemId, line.quantity + 1)}
                     disabled={pending || line.quantity >= Math.min(line.stock, MAX_LINE_QUANTITY)}
                     aria-label="Тоог нэмэх"
@@ -60,7 +65,7 @@ export function CartLines({ lines }: { lines: CartLine[] }) {
                     <Plus className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <button type="button" onClick={() => change(line.itemId, 0)} disabled={pending} className="-my-2 -mr-2 px-2 py-2.5 text-[13px] text-stone-600 underline underline-offset-4 hover:text-ink">
+                <button type="button" onClick={() => change(line.itemId, 0)} disabled={pending} className="-my-2 -mr-2 px-2 py-2.5 text-[15.5px] text-stone-600 underline underline-offset-4 hover:text-ink">
                   Хасах
                 </button>
               </div>
