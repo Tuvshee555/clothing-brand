@@ -4,6 +4,7 @@
 import { loadEnvConfig } from '@next/env'
 import { seed } from '../src/server/seed'
 import { applyTestPrices } from '../src/server/seed/test-prices'
+import { refreshSampleDates } from '../src/server/services/sample-dates'
 import { withDb } from './lib/tasks'
 
 async function main() {
@@ -19,6 +20,7 @@ async function main() {
     })
     // The public demo sells at test prices; `--normal-prices` keeps the realistic ones.
     if (!process.argv.includes('--normal-prices')) lines.push(await applyTestPrices(db))
+    await refreshSampleDates(db)
     return lines
   })
   for (const line of log) console.log(`[seed] ${line}`)

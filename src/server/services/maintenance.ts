@@ -5,7 +5,8 @@
 //  3. anonymise visitor-entered personal details after 30 days; delete visitor chats (website,
 //     Messenger, Instagram) and Meta webhook receipts after 30 days
 //  4. prune expired carts, old rate-limit windows, old test chats and problem logs
-// Sample orders (source "seed"), sample chats and the owner's own changes are never touched.
+// The owner's own changes are never touched; sample orders and sample chats only have their dates
+// moved forward (./sample-dates), so the demo admin always shows a shop that is open today.
 import { and, eq, inArray, isNotNull, lt, sql } from 'drizzle-orm'
 import { STOREFRONT_OPEN_HOURS } from '@/lib/orders'
 import { ServiceError, type ServiceContext } from '@/server/context'
@@ -15,6 +16,7 @@ import { pruneRateLimits } from '@/server/security/rate-limit'
 import { PRODUCTS } from '@/server/seed/catalog-data'
 import { applyStockChange } from './inventory'
 import { releaseExpiredChatOrders } from './reservations'
+import { refreshSampleDates } from './sample-dates'
 
 const OPEN = ['pending', 'confirmed', 'processing'] as const
 /** Orders visitors placed themselves (checkout or the assistant chat). */
@@ -54,6 +56,8 @@ export async function runDemoMaintenance(ctx: ServiceContext): Promise<Maintenan
   if (ctx.actor) throw new ServiceError('forbidden', 'Maintenance runs as the system only.')
   const report: MaintenanceReport = { chatHoldsReleased: 0, cancelled: 0, unitsReturned: 0, restockedVariants: 0, anonymisedOrders: 0, deletedCarts: 0, deletedChats: 0, deletedMetaReceipts: 0 }
   const stale = new Date(ctx.now.getTime() - STOREFRONT_OPEN_HOURS * 3_600_000)
+
+  await refreshSampleDates(ctx.db, ctx.now)
 
   // 0. Chat orders past their payment window.
   const holds = await releaseExpiredChatOrders(ctx.db, { now: ctx.now, limit: 200 })

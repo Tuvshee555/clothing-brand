@@ -6,6 +6,7 @@ import * as t from '@/server/db/schema'
 import { clientIp, userAgent } from '@/server/request'
 import { hashIp } from '@/server/security/crypto'
 import { enforceRateLimit, LIMITS } from '@/server/security/rate-limit'
+import { refreshSampleDates } from '@/server/services/sample-dates'
 import { ensureVisitorKey, readVisitorKey } from '@/server/visitor'
 import { getActor } from './current'
 import { createSession, DEMO_SESSION_HOURS } from './session'
@@ -18,6 +19,8 @@ const DEMO_EMAIL = 'demo@manan.example'
  * they have. Route Handlers and Server Actions only (it sets cookies).
  */
 export async function enterDemo(): Promise<void> {
+  // Old dates are ugly, not a reason to keep someone out.
+  await refreshSampleDates(db).catch((err) => console.error('[sample-dates]', err))
   const actor = await getActor()
   if (actor && (actor.role !== 'demo' || actor.visitorKey === (await readVisitorKey()))) return
   await enforceRateLimit(db, LIMITS.demoLogin, hashIp(await clientIp()) ?? 'anonymous')

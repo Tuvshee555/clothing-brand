@@ -19,6 +19,9 @@ it in the admin without typing anything.
   amounts. For a real shop seed with `npm run db:seed -- --normal-prices`.
 - **A visitor's own price** (`src/server/services/demo-prices.ts`): in the demo admin a visitor may
   change a price; it counts only for that browser (product page, cards, cart, order, assistant).
+- **Dates** (`src/server/services/sample-dates.ts`): the sample orders and chats are moved forward when the
+  demo admin is opened, daily and on deploy, so two orders are always from today and the rest fall in the
+  last two weeks.
 - **Payment**: `QPAY_MODE` stays `mock`. On production the server asks Ursgal Digital's door
   (`src/server/payments/ursgal.ts`) for a real invoice of the order's own total. While the door is
   closed, fails or takes over 6 seconds, the marked simulation is shown. An order becomes `paid` only

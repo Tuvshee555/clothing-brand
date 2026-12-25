@@ -7,6 +7,7 @@
 // previews without a database) it does nothing.
 import { seed } from '../src/server/seed'
 import { applyTestPrices } from '../src/server/seed/test-prices'
+import { refreshSampleDates } from '../src/server/services/sample-dates'
 import { runMigrations, withDb } from './lib/tasks'
 
 async function main() {
@@ -18,7 +19,7 @@ async function main() {
   if (!url) throw new Error('DATABASE_URL is not set for the production build')
   await runMigrations(url)
   console.log('[db] Migrations applied.')
-  const log = await withDb(url, async (db) => [...(await seed(db, { owner: null, sampleOrders: false })), await applyTestPrices(db)])
+  const log = await withDb(url, async (db) => [...(await seed(db, { owner: null, sampleOrders: false })), await applyTestPrices(db), `sample dates: ${(await refreshSampleDates(db)) ? 'moved to today' : 'fresh'}`])
   for (const line of log) console.log(`[seed] ${line}`)
 }
 
