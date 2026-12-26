@@ -31,13 +31,13 @@ async function PolicyBody({ params }: Props) {
           <Link
             key={k}
             href={`/help/${POLICY_SLUGS[k]}`}
-            className={cn('shrink-0 px-3 py-2 text-[16px]', k === key ? 'bg-ink text-white' : 'hover:bg-paper-2')}
+            className={cn('inline-flex min-h-11 shrink-0 items-center px-3 py-2 text-[16px]', k === key ? 'bg-ink text-white' : 'hover:bg-paper-2')}
             aria-current={k === key ? 'page' : undefined}
           >
             {policies[k].title}
           </Link>
         ))}
-        <Link href="/size-guide" className="shrink-0 px-3 py-2 text-[16px] hover:bg-paper-2">
+        <Link href="/size-guide" className="inline-flex min-h-11 shrink-0 items-center px-3 py-2 text-[16px] hover:bg-paper-2">
           Хэмжээний хүснэгт
         </Link>
       </nav>

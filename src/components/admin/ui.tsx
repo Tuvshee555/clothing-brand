@@ -62,12 +62,12 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
     <div className="rounded-xl border border-stone-200 bg-white p-4">
       <p className="text-[14px] text-stone-600">{label}</p>
       <p className={cn('tabular mt-1.5 text-[24px] font-medium tracking-tight', tone === 'warning' && 'text-warning', tone === 'danger' && 'text-danger')}>{value}</p>
-      {hint && <p className="mt-1 text-[13.5px] text-stone-500">{hint}</p>}
+      {hint && <p className="mt-1 text-[14px] text-stone-500">{hint}</p>}
     </div>
   )
 }
 
-const pill = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13.5px] font-medium whitespace-nowrap'
+const pill = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[14px] font-medium whitespace-nowrap'
 
 const STATUS_TONES: Record<OrderStatus, string> = {
   pending: 'bg-warning-soft text-warning',
@@ -103,7 +103,7 @@ export function SampleTag() {
 }
 
 export function Th({ children, className }: { children?: ReactNode; className?: string }) {
-  return <th className={cn('whitespace-nowrap px-4 py-2.5 text-left text-[13.5px] font-medium uppercase tracking-wide text-stone-600', className)}>{children}</th>
+  return <th className={cn('whitespace-nowrap px-4 py-2.5 text-left text-[14px] font-medium uppercase tracking-wide text-stone-600', className)}>{children}</th>
 }
 
 export function Td({ children, className }: { children?: ReactNode; className?: string }) {

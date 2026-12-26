@@ -105,7 +105,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                     </span>
                     <span>
                       <span className="font-medium hover:underline">{p.name}</span>
-                      <span className="block text-[13.5px] text-stone-500">
+                      <span className="block text-[14px] text-stone-500">
                         {p.isFeatured && 'Онцлох '}
                         {p.isNewArrival && 'Шинэ'}
                       </span>
@@ -116,7 +116,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                 <Td>
                   <span
                     className={cn(
-                      'rounded-full px-2 py-0.5 text-[13.5px] font-medium',
+                      'rounded-full px-2 py-0.5 text-[14px] font-medium',
                       p.status === 'active' ? 'bg-success-soft text-success' : p.status === 'draft' ? 'bg-warning-soft text-warning' : 'bg-paper-2 text-stone-600',
                     )}
                   >
@@ -126,8 +126,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                 <Td className="tabular text-right">{formatMoney(priceOf(p))}</Td>
                 <Td className="text-stone-600">
                   {p.stats.variants}
-                  {p.stats.low > 0 && <span className="ml-2 rounded-full bg-warning-soft px-1.5 text-[13px] text-warning">{p.stats.low} цөөн</span>}
-                  {p.stats.out > 0 && <span className="ml-1 rounded-full bg-danger-soft px-1.5 text-[13px] text-danger">{p.stats.out} дууссан</span>}
+                  {p.stats.low > 0 && <span className="ml-2 rounded-full bg-warning-soft px-1.5 text-[14px] text-warning">{p.stats.low} цөөн</span>}
+                  {p.stats.out > 0 && <span className="ml-1 rounded-full bg-danger-soft px-1.5 text-[14px] text-danger">{p.stats.out} дууссан</span>}
                 </Td>
                 <Td className="tabular text-right font-medium">{p.stats.stock}</Td>
               </tr>

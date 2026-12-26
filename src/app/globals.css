@@ -212,3 +212,18 @@ body[data-checkout] .site-footer {
     stroke-dashoffset: 0;
   }
 }
+
+/* The sample admin on a phone: everything that can be pressed is at least 44 px tall. */
+@media (max-width: 767px) {
+  .admin-root :is(button:not([role='switch']), select, input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='file'])) {
+    min-height: 2.75rem;
+  }
+  .admin-root button.w-9 {
+    min-width: 2.75rem;
+  }
+  .admin-root a:is([class*='rounded-lg'], [class*='inline-block']) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}

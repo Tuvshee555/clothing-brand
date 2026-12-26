@@ -37,14 +37,14 @@ export async function CatalogView({ preset, params }: { preset: CatalogPreset; p
 
       {!preset.collection && (
         <nav className="no-scrollbar -mx-4 mt-8 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Ангилал">
-          <Link href="/shop" className={cn('shrink-0 border px-4 py-2 text-[15px]', !preset.activeCategory ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}>
+          <Link href="/shop" className={cn('inline-flex min-h-11 shrink-0 items-center border px-4 py-2 text-[15px]', !preset.activeCategory ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}>
             Бүгд
           </Link>
           {nav.categories.map((c) => (
             <Link
               key={c.slug}
               href={`/shop/${c.slug}`}
-              className={cn('shrink-0 border px-4 py-2 text-[15px]', preset.activeCategory === c.slug ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}
+              className={cn('inline-flex min-h-11 shrink-0 items-center border px-4 py-2 text-[15px]', preset.activeCategory === c.slug ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}
             >
               {c.name}
             </Link>

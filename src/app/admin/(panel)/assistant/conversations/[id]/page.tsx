@@ -104,7 +104,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
                     <Link href={`/admin/orders/${o.id}`} className="font-medium hover:underline">
                       {o.number}
                     </Link>
-                    {o.source === 'assistant' && <span className="rounded-full bg-info-soft px-2 py-0.5 text-[13px] text-info">Чатаар</span>}
+                    {o.source === 'assistant' && <span className="rounded-full bg-info-soft px-2 py-0.5 text-[14px] text-info">Чатаар</span>}
                     <OrderStatusBadge status={o.status as OrderStatus} />
                     <PaymentBadge status={o.paymentStatus as PaymentStatus} />
                     <span className="tabular ml-auto">{formatMoney(o.total)}</span>

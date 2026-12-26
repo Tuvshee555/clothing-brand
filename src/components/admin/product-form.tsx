@@ -201,7 +201,7 @@ export function ProductForm({
               Шошго
             </Label>
             <input id="p-tags" className={ainput} value={tagText} onChange={(e) => setTagText(e.target.value)} placeholder="winter, wool, layering" />
-            <p className="mt-1 text-[13.5px] text-stone-500">
+            <p className="mt-1 text-[14px] text-stone-500">
               Танигддаг: {Object.entries(TAG_LABELS)
                 .map(([k, l]) => `${k} (${l})`)
                 .join(', ')}
@@ -236,7 +236,7 @@ export function ProductForm({
               )
             })}
           </div>
-          <p className="mt-1.5 text-[13.5px] text-stone-500">«Шинэ ирэлт», «Эмэгтэй», «Эрэгтэй» цуглуулга барааны мэдээллээс автоматаар бүрдэнэ.</p>
+          <p className="mt-1.5 text-[14px] text-stone-500">«Шинэ ирэлт», «Эмэгтэй», «Эрэгтэй» цуглуулга барааны мэдээллээс автоматаар бүрдэнэ.</p>
         </div>
 
         <details className="rounded-lg border border-stone-200 p-3">

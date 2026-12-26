@@ -71,7 +71,7 @@ function Links({ items, onNavigate, badges }: { items: NavItem[]; onNavigate?: (
               <Icon className="h-4 w-4" strokeWidth={1.7} />
               <span className="flex-1">{label}</span>
               {!!badges[href] && (
-                <span className={cn('tabular rounded-full px-1.5 text-[13px]', active ? 'bg-white/20' : 'bg-warning-soft text-warning')}>{badges[href]}</span>
+                <span className={cn('tabular rounded-full px-1.5 text-[14px]', active ? 'bg-white/20' : 'bg-warning-soft text-warning')}>{badges[href]}</span>
               )}
             </Link>
           </li>
@@ -85,7 +85,7 @@ function NavLinks({ onNavigate, badges }: { onNavigate?: () => void; badges: Rec
   return (
     <>
       <Links items={ADMIN_NAV} onNavigate={onNavigate} badges={badges} />
-      <p id="nav-assistant" className="mb-1 mt-5 px-3 text-[13px] font-medium uppercase tracking-[0.12em] text-stone-500">
+      <p id="nav-assistant" className="mb-1 mt-5 px-3 text-[14px] font-medium uppercase tracking-[0.12em] text-stone-500">
         AI чатбот
       </p>
       <div role="group" aria-labelledby="nav-assistant">

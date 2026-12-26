@@ -63,7 +63,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                   <Link href={`/admin/products/${r.productId}`} className="hover:underline">
                     {r.productName}
                   </Link>
-                  {r.productStatus !== 'active' && <span className="ml-2 text-[13px] text-stone-500">(нийтлэгдээгүй)</span>}
+                  {r.productStatus !== 'active' && <span className="ml-2 text-[14px] text-stone-500">(нийтлэгдээгүй)</span>}
                 </Td>
                 <Td>
                   <span className="flex items-center gap-1.5">
@@ -71,7 +71,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                   </span>
                 </Td>
                 <Td>{sizeLabel(r.size)}</Td>
-                <Td className="font-mono text-[13.5px] text-stone-600">{r.sku}</Td>
+                <Td className="font-mono text-[14px] text-stone-600">{r.sku}</Td>
                 <Td>
                   <StockBadge availability={variantAvailability({ stock: r.stock, lowStockThreshold: r.threshold, isActive: r.isActive })} stock={r.stock} />
                 </Td>
@@ -89,7 +89,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left">
             <thead>
-              <tr className="text-[13px] uppercase tracking-wide text-stone-500">
+              <tr className="text-[14px] uppercase tracking-wide text-stone-500">
                 <th className="px-5 py-2 font-medium">Огноо</th>
                 <th className="px-5 py-2 font-medium">Хувилбар</th>
                 <th className="px-5 py-2 font-medium">Шалтгаан</th>
@@ -115,7 +115,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
                       ) : (
                         <span className="ml-1 text-stone-500">(өөр зочны захиалга)</span>
                       ))}
-                    {h.note && <span className="block text-[13.5px] text-stone-500">{h.note}</span>}
+                    {h.note && <span className="block text-[14px] text-stone-500">{h.note}</span>}
                   </td>
                   <td className={cn('tabular px-5 py-2 text-right font-medium', h.delta > 0 ? 'text-success' : 'text-danger')}>{h.delta > 0 ? `+${h.delta}` : h.delta}</td>
                   <td className="tabular px-5 py-2 text-right">{h.stockAfter}</td>

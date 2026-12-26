@@ -52,7 +52,7 @@ export function ImageManager({
             <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-bone">
               <Image src={img.url} alt={img.alt} fill sizes="160px" className="object-cover" />
             </div>
-            <figcaption className="mt-1 text-[13px] text-stone-600">{colors.find((c) => c.id === img.colorId)?.name ?? 'Бүх өнгө'}</figcaption>
+            <figcaption className="mt-1 text-[14px] text-stone-600">{colors.find((c) => c.id === img.colorId)?.name ?? 'Бүх өнгө'}</figcaption>
             {canEdit && (
               <button
                 type="button"

@@ -69,9 +69,9 @@ export default async function ConversationsPage({ searchParams }: { searchParams
                   </Link>
                   <span className="mt-1 flex flex-wrap gap-1.5">
                     {c.channel === 'sample' && <SampleTag />}
-                    {c.mine && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[13px] text-accent">Таны</span>}
-                    {c.orders > 0 && <span className="rounded-full bg-info-soft px-2 py-0.5 text-[13px] text-info">Захиалга {c.orders}</span>}
-                    {c.unreadForStaff > 0 && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[13px] text-warning">{c.unreadForStaff} шинэ</span>}
+                    {c.mine && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[14px] text-accent">Таны</span>}
+                    {c.orders > 0 && <span className="rounded-full bg-info-soft px-2 py-0.5 text-[14px] text-info">Захиалга {c.orders}</span>}
+                    {c.unreadForStaff > 0 && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[14px] text-warning">{c.unreadForStaff} шинэ</span>}
                   </span>
                 </Td>
                 <Td>

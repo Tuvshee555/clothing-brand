@@ -53,11 +53,11 @@ export default async function ProblemsPage({ searchParams }: { searchParams: Pro
                 <tr key={r.id} className="align-top">
                   <Td className="whitespace-nowrap text-stone-600">{dateTime.format(r.createdAt)}</Td>
                   <Td>
-                    <span className={cn('rounded-full px-2 py-0.5 text-[13.5px] font-medium', r.level === 'error' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning')}>{r.level === 'error' ? 'Алдаа' : 'Анхааруулга'}</span>
+                    <span className={cn('rounded-full px-2 py-0.5 text-[14px] font-medium', r.level === 'error' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning')}>{r.level === 'error' ? 'Алдаа' : 'Анхааруулга'}</span>
                   </Td>
                   <Td>
                     {CODE_LABELS[r.code] ?? r.code}
-                    <span className="block text-[13.5px] text-stone-500">
+                    <span className="block text-[14px] text-stone-500">
                       {r.code} · {r.source}
                     </span>
                   </Td>

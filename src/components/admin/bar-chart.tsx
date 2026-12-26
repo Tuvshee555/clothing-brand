@@ -29,7 +29,7 @@ export function DailyBars({ days, data, today: todayKey }: { days: number; data:
               <title>{`${s.label}: ${formatMoney(s.revenue)} · ${s.orders} захиалга`}</title>
               <rect x={x} y={H - h} width={bw} height={h} rx={2} fill={i === days - 1 ? '#161514' : '#b3a99c'} />
               {(days - 1 - i) % 3 === 0 && (
-                <text x={i === days - 1 ? W : x + bw / 2} y={H + 16} textAnchor={i === days - 1 ? 'end' : 'middle'} fontSize={12} fill="#6c655d">
+                <text x={i === days - 1 ? W : x + bw / 2} y={H + 16} textAnchor={i === days - 1 ? 'end' : 'middle'} fontSize={14} fill="#6c655d">
                   {s.label}
                 </text>
               )}

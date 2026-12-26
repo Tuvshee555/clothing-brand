@@ -237,7 +237,7 @@ export function ProductView({
                   aria-label={`${c.name}${anyStock ? '' : ' — дууссан'}`}
                   title={c.name}
                   onClick={() => chooseColor(c.id)}
-                  className={cn('relative h-9 w-9 p-[3px] transition', c.id === colorId ? 'ring-1 ring-ink' : 'ring-1 ring-stone-300 hover:ring-stone-500')}
+                  className={cn('relative h-11 w-11 p-[3px] transition', c.id === colorId ? 'ring-1 ring-ink' : 'ring-1 ring-stone-300 hover:ring-stone-500')}
                 >
                   <span className="block h-full w-full border border-black/10" style={{ backgroundColor: c.hex }} />
                   {!anyStock && <span className="absolute inset-0 m-auto h-px w-[130%] -translate-x-[12%] rotate-45 bg-stone-500" aria-hidden />}

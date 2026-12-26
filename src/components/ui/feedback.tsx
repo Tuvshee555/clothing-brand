@@ -44,7 +44,7 @@ const badgeTones: Record<Tone | 'accent' | 'ink', string> = {
 
 export function Badge({ tone = 'neutral', children, className }: { tone?: keyof typeof badgeTones; children: ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 text-[12.5px] font-medium uppercase tracking-[0.1em]', badgeTones[tone], className)}>
+    <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 text-[14px] font-medium uppercase tracking-[0.1em]', badgeTones[tone], className)}>
       {children}
     </span>
   )

@@ -8,7 +8,7 @@ import { INTENT_LABELS } from '@/lib/chat/analytics'
 import { cn } from '@/lib/cn'
 import { dateTime } from '../ui'
 
-const pill = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13.5px] font-medium whitespace-nowrap'
+const pill = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[14px] font-medium whitespace-nowrap'
 
 export function ReasonBadge({ reason }: { reason: string | null | undefined }) {
   if (!reason) return null
@@ -51,7 +51,7 @@ export function Transcript({ messages }: { messages: TranscriptMessage[] }) {
         const customer = m.role === 'customer'
         return (
           <li key={m.id} className={cn('flex flex-col', customer ? 'items-start' : 'items-end')}>
-            <div className="mb-1 flex flex-wrap items-center gap-2 text-[13px] text-stone-500">
+            <div className="mb-1 flex flex-wrap items-center gap-2 text-[14px] text-stone-500">
               {customer ? (
                 <span>Худалдан авагч{meta.script === 'latin' ? ' · латин үсгээр' : ''}</span>
               ) : m.role === 'staff' ? (
@@ -69,7 +69,7 @@ export function Transcript({ messages }: { messages: TranscriptMessage[] }) {
               {customer ? m.text : <RichText text={m.text} />}
             </div>
             {!!meta.events?.length && (
-              <p className="mt-1 max-w-[560px] text-right text-[12.5px] text-stone-500">
+              <p className="mt-1 max-w-[560px] text-right text-[14px] text-stone-500">
                 {meta.events.join(' · ')}
                 {meta.orderNumber && (
                   <>
@@ -91,7 +91,7 @@ export function Transcript({ messages }: { messages: TranscriptMessage[] }) {
 export function KeyValue({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-[13.5px] text-stone-600">{label}</dt>
+      <dt className="text-[14px] text-stone-600">{label}</dt>
       <dd className="mt-0.5 text-[15px]">{children}</dd>
     </div>
   )

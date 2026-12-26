@@ -27,7 +27,7 @@ function NumberField({ id, label, hint, value, onChange, step = 1, error }: { id
         {label}
       </label>
       <input id={id} type="number" inputMode="decimal" step={step} className={ainput} value={Number.isFinite(value) ? value : ''} onChange={(e) => onChange(Number(e.target.value))} />
-      <p className="mt-1 text-[13.5px] text-stone-500">{hint}</p>
+      <p className="mt-1 text-[14px] text-stone-500">{hint}</p>
       <FieldError message={error} />
     </div>
   )
@@ -77,7 +77,7 @@ export function AssistantSettingsForm({ initial, readOnly, aiConfigured }: { ini
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-[13.5px] text-stone-500">«Хэмнэлттэй» нь «Илүү нарийн»-тай ойролцоо оновчтой хариулдаг ч зардал нь 5 дахин бага.</p>
+              <p className="mt-1 text-[14px] text-stone-500">«Хэмнэлттэй» нь «Илүү нарийн»-тай ойролцоо оновчтой хариулдаг ч зардал нь 5 дахин бага.</p>
             </div>
             <NumberField
               id="as-budget"

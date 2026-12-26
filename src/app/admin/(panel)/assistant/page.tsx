@@ -80,7 +80,7 @@ export default async function AssistantOverviewPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <Card title="Ажилтан хүлээж буй яриа" actions={<Link href="/admin/assistant/handover" className="text-[14.5px] text-stone-600 hover:text-ink">Бүгд →</Link>} padded={false}>
+        <Card title="Ажилтан хүлээж буй яриа" actions={<Link href="/admin/assistant/handover" className="inline-flex min-h-11 items-center text-[14.5px] text-stone-600 hover:text-ink">Бүгд →</Link>} padded={false}>
           {handovers.length === 0 ? (
             <p className="px-5 py-6 text-[15px] text-stone-600">Одоогоор хүлээгдэж буй хүсэлт алга.</p>
           ) : (
@@ -88,7 +88,7 @@ export default async function AssistantOverviewPage() {
               {handovers.map((h) => (
                 <li key={h.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-[15px]">
                   <ReasonBadge reason={h.reason} />
-                  <Link href={`/admin/assistant/conversations/${h.conversationId}`} className="min-w-0 flex-1 truncate hover:underline">
+                  <Link href={`/admin/assistant/conversations/${h.conversationId}`} className="min-w-0 flex-1 truncate py-3 hover:underline">
                     {h.question}
                   </Link>
                   <span className="text-[14px] text-stone-500">{dateTime.format(h.createdAt)}</span>
@@ -97,7 +97,7 @@ export default async function AssistantOverviewPage() {
             </ul>
           )}
         </Card>
-        <Card title="Сүүлийн асуудал" actions={<Link href="/admin/assistant/problems" className="text-[14.5px] text-stone-600 hover:text-ink">Бүгд →</Link>} padded={false}>
+        <Card title="Сүүлийн асуудал" actions={<Link href="/admin/assistant/problems" className="inline-flex min-h-11 items-center text-[14.5px] text-stone-600 hover:text-ink">Бүгд →</Link>} padded={false}>
           {recentProblems.length === 0 ? (
             <p className="px-5 py-6 text-[15px] text-stone-600">Сүүлийн 7 хоногт асуудал бүртгэгдээгүй.</p>
           ) : (
@@ -128,7 +128,7 @@ export default async function AssistantOverviewPage() {
               ['Захиалга үүссэн', f.chatOrdersCreated],
             ].map(([label, n]) => (
               <li key={label as string} className="rounded-lg bg-paper px-3 py-2.5">
-                <span className="block text-[13.5px] text-stone-600">{label}</span>
+                <span className="block text-[14px] text-stone-600">{label}</span>
                 <span className="tabular text-[18px] font-medium">{n}</span>
               </li>
             ))}

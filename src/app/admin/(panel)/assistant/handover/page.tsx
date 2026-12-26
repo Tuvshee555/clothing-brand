@@ -87,7 +87,7 @@ export default async function HandoverPage({ searchParams }: { searchParams: Pro
                 </Td>
                 <Td className="whitespace-nowrap text-stone-600">
                   {h.status === 'resolved' ? dateTime.format(h.createdAt) : waited(h.createdAt)}
-                  {h.unread > 0 && h.status !== 'resolved' && <span className="mt-1 block text-[13.5px] text-warning">{h.unread} шинэ мессеж</span>}
+                  {h.unread > 0 && h.status !== 'resolved' && <span className="mt-1 block text-[14px] text-warning">{h.unread} шинэ мессеж</span>}
                 </Td>
               </tr>
             ))}

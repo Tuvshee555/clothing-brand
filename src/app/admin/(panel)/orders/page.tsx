@@ -99,8 +99,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     {o.number}
                   </Link>
                   {o.source === 'seed' && <span className="ml-2"><SampleTag /></span>}
-                  {o.source === 'assistant' && <span className="ml-2 rounded-full bg-info-soft px-2 py-0.5 text-[13px] text-info">Чатаар</span>}
-                  {actor.role === 'demo' && (o.source === 'storefront' || o.source === 'assistant') && <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-[13px] text-accent">Таны</span>}
+                  {o.source === 'assistant' && <span className="ml-2 rounded-full bg-info-soft px-2 py-0.5 text-[14px] text-info">Чатаар</span>}
+                  {actor.role === 'demo' && (o.source === 'storefront' || o.source === 'assistant') && <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-[14px] text-accent">Таны</span>}
                 </Td>
                 <Td className="text-stone-600">{dateTime.format(o.placedAt)}</Td>
                 <Td>
@@ -115,7 +115,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                 </Td>
                 <Td>
                   <PaymentBadge status={o.paymentStatus as PaymentStatus} />
-                  <span className="block text-[13.5px] text-stone-500">{PAYMENT_METHOD_LABELS[o.paymentMethod]}</span>
+                  <span className="block text-[14px] text-stone-500">{PAYMENT_METHOD_LABELS[o.paymentMethod]}</span>
                 </Td>
                 <Td className="tabular text-right font-medium">{formatMoney(o.total)}</Td>
               </tr>

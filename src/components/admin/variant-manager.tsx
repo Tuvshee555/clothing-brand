@@ -79,7 +79,7 @@ function VariantEditor({ variant, basePrice, readOnly, canAdjust, label }: { var
             <StockAdjust variantId={variant.id} stock={variant.stock} disabled={!canAdjust} label={label} />
           </div>
         </div>
-        {error && <p className="mt-1 text-[13.5px] text-danger">{error}</p>}
+        {error && <p className="mt-1 text-[14px] text-danger">{error}</p>}
       </td>
     </tr>
   )
@@ -175,7 +175,7 @@ export function VariantManager({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-left">
                   <thead>
-                    <tr className="text-[13px] uppercase tracking-wide text-stone-500">
+                    <tr className="text-[14px] uppercase tracking-wide text-stone-500">
                       <th className="px-3 py-2 font-medium">Хэмжээ</th>
                       <th className="px-3 py-2 font-medium">SKU</th>
                       <th className="px-3 py-2 font-medium">Тусгай үнэ</th>

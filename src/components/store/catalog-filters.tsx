@@ -46,7 +46,7 @@ function Dropdown({ label, count, children }: { label: string; count?: number; c
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={cn('flex h-10 items-center gap-2 border px-4 text-[15px] transition', open || count ? 'border-ink' : 'border-stone-300 hover:border-ink')}
+        className={cn('flex h-11 items-center gap-2 border px-4 text-[15px] transition', open || count ? 'border-ink' : 'border-stone-300 hover:border-ink')}
       >
         {label}
         {!!count && <span className="tabular bg-ink px-1.5 text-[12.5px] text-white">{count}</span>}
@@ -155,12 +155,12 @@ export function CatalogFilters({ facets, state, resultCount }: { facets: { sizes
             type="button"
             aria-pressed={state.inStockOnly}
             onClick={() => apply({ inStockOnly: !state.inStockOnly })}
-            className={cn('flex h-10 items-center gap-2 border px-4 text-[15px]', state.inStockOnly ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}
+            className={cn('flex h-11 items-center gap-2 border px-4 text-[15px]', state.inStockOnly ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink')}
           >
             Бэлэн байгаа
           </button>
         </div>
-        <button type="button" onClick={() => setSheet(true)} className="flex h-10 items-center gap-2 border border-stone-300 px-4 text-[15px] md:hidden">
+        <button type="button" onClick={() => setSheet(true)} className="flex h-11 items-center gap-2 border border-stone-300 px-4 text-[15px] md:hidden">
           <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} /> Шүүлтүүр {activeCount > 0 && `(${activeCount})`}
         </button>
         <label className="flex items-center gap-2 text-[15px]">
@@ -168,7 +168,7 @@ export function CatalogFilters({ facets, state, resultCount }: { facets: { sizes
           <select
             value={state.sort}
             onChange={(e) => apply({ sort: e.target.value as SortKey })}
-            className="h-10 border border-stone-300 bg-paper px-3 text-[15px] hover:border-ink focus:border-ink focus:outline-none"
+            className="h-11 border border-stone-300 bg-paper px-3 text-[15px] hover:border-ink focus:border-ink focus:outline-none"
             aria-label="Эрэмбэлэх"
           >
             {Object.entries(SORT_OPTIONS).map(([value, label]) => (

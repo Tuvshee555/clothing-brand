@@ -87,7 +87,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                     <p className="text-stone-600">
                       {item.colorName} · {sizeLabel(item.size)}
                     </p>
-                    {item.currentStock !== null && <p className="text-[13.5px] text-stone-500">Одоогийн үлдэгдэл: {item.currentStock}</p>}
+                    {item.currentStock !== null && <p className="text-[14px] text-stone-500">Одоогийн үлдэгдэл: {item.currentStock}</p>}
                   </div>
                   <div className="tabular text-right text-[15px]">
                     <p>
@@ -112,7 +112,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 <dd className="tabular">{formatMoney(order.total)}</dd>
               </div>
             </dl>
-            <p className="border-t border-stone-200 px-5 py-3 text-[13.5px] text-stone-500">
+            <p className="border-t border-stone-200 px-5 py-3 text-[14px] text-stone-500">
               Барааны үнийг дараа нь өөрчилсөн ч энэ захиалгын дүн өөрчлөгдөхгүй.
             </p>
           </Card>
