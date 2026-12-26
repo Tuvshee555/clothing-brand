@@ -34,6 +34,22 @@ describe('the answer door', () => {
     expect((await withDoor(input('what is this', never), out())).text).toBe('дүрмийн хариу')
   })
 
+  it('is asked when «which product?» names no product, and the empty draft goes', async () => {
+    const which = out({ intent: 'purchase', events: ['purchase_intent'], state: { draft: { id: 'd', step: 'product', quantity: 1, createdAt: 1_000, updatedAt: 1_000 } } as never })
+    const r = await withDoor(input('naiz ohindoo 150 myangad beleg avmaar bn ter ni noos umsdeggui yu avah ve', answer), which)
+    expect(r.text).toBe('Тохирох нь энэ')
+    expect(r.state.draft).toBeNull()
+    expect(r.events).toEqual(['door'])
+    // A short «I want to buy», and a choice among named products, stay with the rules.
+    expect((await withDoor(input('авмаар байна', never), which)).text).toBe('дүрмийн хариу')
+    expect((await withDoor(input('naiz ohindoo 150 myangad hoodie avmaar bn ali ni deer ve', never), out({ intent: 'purchase', events: ['purchase_intent'], productIds: ['p1'] }))).text).toBe('дүрмийн хариу')
+  })
+
+  it('is asked about a size from height and weight', async () => {
+    const r = await withDoor(input('170sm 70kg hun yamar razmer umsuh ve hoodie, ugaahad agshih uu', answer), out({ intent: 'policy', events: ['size_guide'] }))
+    expect(r.text).toBe('Тохирох нь энэ')
+  })
+
   it('keeps short answered questions with the rules', async () => {
     expect(needsThought('Хүргэлт хэд вэ?')).toBe(false)
     expect(needsThought('Үнэ нь хэд вэ? Маргааш авч болох уу?')).toBe(true)

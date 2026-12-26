@@ -62,13 +62,21 @@ const BUSY_EVENT = /^(?:purchase_intent|offer|added_to_cart|chat_order|order_sta
 const isEnglish = (text: string, out: TurnOutput) =>
   (out.state as { lang?: string }).lang === 'en' || (!/\p{Script=Cyrillic}/u.test(text) && (text.match(/\b(?:the|is|are|do|does|you|your|what|how|can|have|with|my|this)\b/gi)?.length ?? 0) >= 2)
 
+/**
+ * «Which product?» asked without knowing any: a wish to buy that named nothing the shop has
+ * (a gift for a friend, a budget), so no order has really begun.
+ */
+const isBare = (input: TurnInput, out: TurnOutput) =>
+  out.events.includes('purchase_intent') && out.productIds.length === 0 && !readDraft(input.state.draft, input.now)
+
 function wantsDoor(input: TurnInput, out: TurnOutput): boolean {
   // The shop's own AI mode, when it is switched on, comes first. English stays with the rules.
   if (input.askAi || out.mode === 'ai' || isEnglish(input.text, out)) return false
-  if (readDraft(input.state.draft, input.now) || out.state.draft || input.state.pendingOrderLookup || out.handoff || out.orderNumber) return false
-  if (out.intent === 'order_status' || out.events.some((e) => BUSY_EVENT.test(e))) return false
+  if (readDraft(input.state.draft, input.now) || input.state.pendingOrderLookup || out.handoff || out.orderNumber) return false
   const u = understand(input.text)
-  if (u.phone || u.orderNumber || u.handoff || u.buy) return false
+  if (u.phone || u.orderNumber || u.handoff) return false
+  if (isBare(input, out)) return needsThought(input.text)
+  if (out.state.draft || out.intent === 'order_status' || out.events.some((e) => BUSY_EVENT.test(e))) return false
   return out.events.includes('unanswered') || out.events.includes('not_in_catalogue') || needsThought(input.text)
 }
 
@@ -79,15 +87,18 @@ export async function withDoor(input: TurnInput, out: TurnOutput): Promise<TurnO
   if (!answer) return out
   const named = answer.items.flatMap((name) => input.tc.catalog.find((p) => p.name.trim().toLowerCase() === name.trim().toLowerCase()) ?? [])
   const productIds = [...new Set(named.map((p) => p.id))].slice(0, 3)
+  // The empty draft that came with «which product?» goes with that reply.
+  const bare = isBare(input, out)
   return {
     ...out,
     text: answer.text.slice(0, MAX_TEXT),
     productIds,
     // The rules' buttons belonged to the rules' text.
     actions: [],
-    events: [...out.events.filter((e) => e !== 'unanswered' && e !== 'not_in_catalogue'), 'door'],
+    events: [...out.events.filter((e) => e !== 'unanswered' && e !== 'not_in_catalogue' && !(bare && e === 'purchase_intent')), 'door'],
     state: {
       ...out.state,
+      ...(bare ? { draft: null } : {}),
       unanswered: 0,
       ...(productIds.length === 1 ? { focus: { productId: productIds[0], at: input.now } } : {}),
       ...(productIds.length > 1 ? { candidates: { productIds, question: null, at: input.now } } : {}),
