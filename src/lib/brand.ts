@@ -25,7 +25,7 @@ export const BRAND = {
   portfolioUrl: process.env.NEXT_PUBLIC_PORTFOLIO_URL ?? 'https://www.ursgaldigital.com/portfolio/fashion',
   agencyName: 'Ursgal Digital',
   /** «Ийм сайт хийлгэх»: where a shop owner orders a site like this one. */
-  orderUrl: 'https://www.ursgaldigital.com/avah',
+  orderUrl: 'https://www.ursgaldigital.com/une#qpay',
 } as const
 
 /** Shown wherever a visitor could mistake the demo for a real shop. */
