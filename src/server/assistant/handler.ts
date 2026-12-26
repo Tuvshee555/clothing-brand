@@ -28,6 +28,7 @@ import { addToCart, getCartCount } from '@/server/services/cart'
 import { getVisitorPrices, withVisitorPrices } from '@/server/services/demo-prices'
 import { releaseExpiredChatOrders } from '@/server/services/reservations'
 import { placeChatOrder } from './chat-order'
+import { doorAsk } from './door'
 import { aiCostMicroUsd, answerWithLlm } from './llm'
 import type { ChatOrderRequest, ChatOrderResult } from './purchase'
 import { buildToolContext, cardsFor, type ToolContext } from './tools'
@@ -278,7 +279,8 @@ export async function handleCustomerMessage(ctx: ServiceContext, raw: unknown, s
   const started = Date.now()
   try {
     const tc = await buildToolContext(db)
-    if (speaker.channel === 'website') tc.catalog = withVisitorPrices(tc.catalog, await getVisitorPrices(db, speaker.visitorKey))
+    const ownPrices = speaker.channel === 'website' ? await getVisitorPrices(db, speaker.visitorKey) : null
+    if (ownPrices) tc.catalog = withVisitorPrices(tc.catalog, ownPrices)
     const settings = tc.settings
 
     // A retried send (network blip, double click): return what was saved, never answer twice.
@@ -364,6 +366,8 @@ export async function handleCustomerMessage(ctx: ServiceContext, raw: unknown, s
         now: ctx.now.getTime(),
         conversationId: id,
         randomId: () => randomUUID(),
+        // The door knows the shop's own prices, not the ones this visitor tried in the sample admin.
+        askDoor: ownPrices?.size ? null : doorAsk(),
         askAi: aiOn ? ({ memory, history: h }) => answerWithLlm(tc, h, { model, memory, userText: input.text }) : null,
         placeOrder: !settings.chatOrdersEnabled ? null : speaker.channel === 'test' || !visitorKey ? simulatedOrder(tc) : (request) => placeChatOrder(ctx, visitorKey, request, settings),
         addToCart:

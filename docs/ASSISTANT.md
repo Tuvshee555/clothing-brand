@@ -66,6 +66,14 @@ parts, observability sinks, Prisma adapters) have no use in a website-only Next.
 7. AI writer behind the fact check — open questions, recommendations, phrasing the rules missed.
 8. Honest fallback: "not in our data", what can be asked, and (when repeated) the way to a person.
 
+## The answer door (`door.ts`)
+
+When the rules have no answer (`unanswered`, `not_in_catalogue`) or the message is a harder one (8+ words, two
+questions, an upset customer), the turn asks `POST https://www.ursgaldigital.com/api/jishee/answer` as shop
+`manan`. Never during an order, an order lookup, a hand-over, in English, while this shop's own AI mode is on, or
+for a visitor who changed prices in the sample admin. No reply within 14 s means the rules' answer. Only the
+production deployment uses it; `SAMPLE_ANSWER_URL` points it at a stub. This shop holds no key for it.
+
 ## AI mode and the model strategy
 
 Lorentz's approved strategy: rules first for exact facts, the model for open questions, every
