@@ -1,5 +1,4 @@
 import { Suspense } from 'react'
-import { AssistantWidget } from '@/components/store/assistant-widget'
 import { CartProvider } from '@/components/store/cart-drawer'
 import { Footer } from '@/components/store/footer'
 import { AnnouncementBar, Header } from '@/components/store/header'
@@ -28,10 +27,6 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <Footer />
       <Suspense fallback={null}>
         <VisitorPrices />
-      </Suspense>
-      {/* Reads the current URL (to know which product is open), so it streams in. */}
-      <Suspense fallback={null}>
-        <AssistantWidget storeName={content.info.storeName} />
       </Suspense>
     </CartProvider>
   )

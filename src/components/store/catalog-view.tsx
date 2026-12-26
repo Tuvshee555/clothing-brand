@@ -1,10 +1,13 @@
 import Link from 'next/link'
+import { AGENCY_TEL } from '@/components/store/shop-contact'
 import { buttonClass } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/feedback'
+import { BRAND } from '@/lib/brand'
 import { TAG_LABELS } from '@/lib/catalog'
 import { facetsOf, filterCatalog } from '@/lib/catalog-filter'
 import { parseCatalogParams, type RawParams } from '@/lib/catalog-params'
 import { cn } from '@/lib/cn'
+import { formatPhone } from '@/lib/phone'
 import { getCatalog, getNavigation } from '@/server/queries/catalog'
 import { CatalogFilters } from './catalog-filters'
 import { ProductGrid } from './product-card'
@@ -82,7 +85,7 @@ export async function CatalogView({ preset, params }: { preset: CatalogPreset; p
             </Link>
           }
         >
-          Шүүлтүүрээ багасгаж үзээрэй. Эсвэл туслахаас «L размерын хар hoodie байна уу?» гэх мэтээр асуугаарай.
+          Шүүлтүүрээ багасгаж үзээрэй. Эсвэл <a href={AGENCY_TEL} className="whitespace-nowrap underline underline-offset-4">{formatPhone(BRAND.agencyPhone)}</a> дугаарт залгаж асуугаарай.
         </EmptyState>
       )}
     </div>

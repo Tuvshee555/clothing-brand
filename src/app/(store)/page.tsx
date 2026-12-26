@@ -1,13 +1,15 @@
-import { ArrowRight, MessageCircle, Repeat2, Truck } from 'lucide-react'
+import { ArrowRight, Phone, Repeat2, Truck } from 'lucide-react'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ProductCard } from '@/components/store/product-card'
+import { AGENCY_TEL } from '@/components/store/shop-contact'
 import { buttonClass } from '@/components/ui/button'
 import { BRAND } from '@/lib/brand'
 import type { CatalogProduct } from '@/lib/catalog-filter'
 import { EDITORIAL } from '@/lib/editorial'
 import { formatMoney } from '@/lib/money'
+import { formatPhone } from '@/lib/phone'
 import { FREE_DELIVERY_LINE } from '@/lib/test-shop'
 import { getBestsellerIds, getCatalog, getNavigation } from '@/server/queries/catalog'
 import { getStoreContent } from '@/server/queries/settings'
@@ -113,8 +115,8 @@ export default async function HomePage() {
             14 хоногийн дотор хэмжээ солих боломжтой
           </p>
           <p className="flex items-center gap-3">
-            <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-            Чатбот үнэ, хэмжээ, үлдэгдлийг шууд хэлнэ
+            <Phone className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+            <span>Асуух бол залгаарай: <a href={AGENCY_TEL} className="whitespace-nowrap underline underline-offset-4">{formatPhone(BRAND.agencyPhone)}</a></span>
           </p>
         </div>
       </section>

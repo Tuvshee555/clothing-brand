@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
+import { AGENCY_TEL } from '@/components/store/shop-contact'
 import { SizeGuideTable } from '@/components/store/size-guide-table'
+import { BRAND } from '@/lib/brand'
+import { formatPhone } from '@/lib/phone'
 import { getStoreContent } from '@/server/queries/settings'
 
 export const metadata: Metadata = {
@@ -27,7 +30,7 @@ export default async function SizeGuidePage() {
         <p>
           <strong>Цээж:</strong> суганы доогуур цээжний хамгийн өргөн хэсгээр хэвтээ хэмжинэ. <strong>Бүсэлхий:</strong> хүйснээс бага зэрэг дээгүүр.{' '}
           <strong>Ташаа:</strong> ташааны хамгийн өргөн хэсгээр. <strong>Хөлийн урт:</strong> цаасан дээр зогсоод өсгийнөөс хамгийн урт хурууны
-          үзүүр хүртэл. Хэмжээ хоёрын дунд байвал туслахаас асуугаарай — бүтээгдэхүүний хэлбэрээс хамаарч зөвлөнө.
+          үзүүр хүртэл. Хэмжээ хоёрын дунд байвал <a href={AGENCY_TEL} className="whitespace-nowrap underline underline-offset-4">{formatPhone(BRAND.agencyPhone)}</a> дугаарт залгаж асуугаарай — бүтээгдэхүүний хэлбэрээс хамаарч зөвлөнө.
         </p>
       </section>
     </div>

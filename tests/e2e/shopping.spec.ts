@@ -57,14 +57,6 @@ test('catalogue filters by colour, size and stock on the same variant', async ({
   expect(names[0]).toBe('Дулаалгатай хантааз')
 })
 
-test('assistant answers stock questions from the database', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Чатбот нээх' }).click()
-  await page.getByLabel('Асуулт').fill('Хар hoodie L размер байгаа юу?')
-  await page.getByRole('button', { name: 'Илгээх' }).click()
-  await expect(page.getByLabel('Худалдааны туслах').getByText(/Хар \/ L.*(?:ширхэг|дууссан)/)).toBeVisible({ timeout: 30_000 })
-})
-
 test('the demo admin opens without a login form and changes a price for this browser only', async ({ page, browser }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Админыг үзэх' }).first().click()
@@ -82,11 +74,6 @@ test('the demo admin opens without a login form and changes a price for this bro
   await expect(other.getByText('300₮', { exact: true }).first()).toBeVisible()
   await page.goto('/admin/settings')
   await expect(page.getByText('Жишээ админд тохиргоог зөвхөн харна.')).toBeVisible()
-})
-
-test('?chat=1 opens the page with the assistant already open', async ({ page }) => {
-  await page.goto('/?chat=1')
-  await expect(page.getByRole('region', { name: 'Худалдааны туслах' })).toBeVisible()
 })
 
 test('mobile: menu, product page and cart work at phone width @mobile', async ({ page }) => {

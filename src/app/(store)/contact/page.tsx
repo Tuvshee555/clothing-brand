@@ -1,8 +1,9 @@
 import { ArrowUpRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EXAMPLE_SHOP_LINE, ShopHelp } from '@/components/store/shop-contact'
+import { AGENCY_TEL, EXAMPLE_SHOP_LINE, ShopHelp } from '@/components/store/shop-contact'
 import { BRAND } from '@/lib/brand'
+import { formatPhone } from '@/lib/phone'
 
 export const metadata: Metadata = {
   title: 'Холбоо барих',
@@ -44,7 +45,7 @@ export default function ContactPage() {
 
         <h2 className="eyebrow mb-3 mt-10">И-баримт</h2>
         <p className="text-[16px] leading-relaxed text-charcoal">
-          Төлбөр ормогц И-баримт захиалгын утасны дугаарт бүртгэгдэнэ. Байгууллагын нэр дээр авах бол регистрээ чатаар бичнэ үү. Жишээ дэлгүүр тул баримт гарахгүй.
+          Төлбөр ормогц И-баримт захиалгын утасны дугаарт бүртгэгдэнэ. Байгууллагын нэр дээр авах бол регистрээ <a href={AGENCY_TEL} className="whitespace-nowrap underline underline-offset-4">{formatPhone(BRAND.agencyPhone)}</a> дугаарт хэлнэ үү. Жишээ дэлгүүр тул баримт гарахгүй.
         </p>
 
         <div className="mt-10 border border-stone-200 bg-paper-2 p-6">
